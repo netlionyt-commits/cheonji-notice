@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>천지산악회 산행 공지</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #166534;
+      --primary-light: #dcfce7;
+      --accent: #ea580c;
+      --accent-light: #ffedd5;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #14532d, #166534);
+      color: #fff;
+      padding: 28px 20px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(20, 83, 45, 0.18);
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .updated-at {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .week-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .week-filter-bar.hidden {
+      display: none;
+    }
+    .week-filter-label {
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .week-btn {
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: var(--primary);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .week-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+    .week-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-box:focus {
+      border-color: var(--primary);
+    }
+    .date-picker-group {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .date-picker-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .date-picker-trigger:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #fff;
+    }
+    .date-picker-trigger.has-value {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .calendar-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 100;
+      width: 320px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+      padding: 14px;
+      display: none;
+    }
+    .calendar-popover.open {
+      display: block;
+    }
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .cal-month-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cal-nav-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #f0fdf4;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .cal-weekdays span:first-child { color: #dc2626; }
+    .cal-weekdays span:last-child { color: #2563eb; }
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-day {
+      position: relative;
+      height: 44px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 5px;
+      gap: 2px;
+      transition: all 0.12s ease;
+    }
+    .cal-day:hover {
+      background: #f3f4f6;
+      border-color: #d1d5db;
+    }
+    .cal-day.empty-cell {
+      pointer-events: none;
+      background: transparent;
+    }
+    .cal-day.past {
+      opacity: 0.42;
+    }
+    .cal-day.sun { color: #dc2626; }
+    .cal-day.sat { color: #2563eb; }
+    .cal-day.today {
+      border-color: var(--primary);
+      background: #f0fdf4;
+    }
+    .cal-day.has-events {
+      background: #f8fafc;
+      border-color: #dcfce7;
+    }
+    .cal-day.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .cal-day.selected .cal-badge {
+      background: #fff;
+      color: var(--primary);
+    }
+    .cal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 16px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .cal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .cal-footer-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .cal-footer-btn:hover {
+      background: #f0fdf4;
+    }
+    .cal-footer-btn.muted {
+      color: var(--muted);
+    }
+    .date-clear-btn {
+      border: none;
+      background: #e5e7eb;
+      color: #374151;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+    .date-clear-btn.visible {
+      display: inline-block;
+    }
+    .date-clear-btn:hover {
+      background: #d1d5db;
+    }
+    .count-info {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .card:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+    .date-badge {
+      flex-shrink: 0;
+      min-width: 84px;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .date-badge.none {
+      background: #f3f4f6;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .card-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-cat {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .badge-notice {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+    .badge-prefix {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .title-text {
+      font-size: 1rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .comment-count {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-left: 2px;
+      white-space: nowrap;
+    }
+    .author {
+      flex-shrink: 0;
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-size: 0.825rem;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+    .card:hover .author {
+      background: #ecfdf5;
+      border-color: #86efac;
+      color: var(--primary);
+    }
+    .empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.6rem;
+      }
+      .calendar-popover {
+        right: auto;
+        left: 0;
+        width: min(320px, calc(100vw - 48px));
+      }
+      .card {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+      .date-badge {
+        min-width: auto;
+        padding: 4px 10px;
+      }
+      .card-body {
+        order: 3;
+        flex-basis: 100%;
+      }
+      .author {
+        order: 2;
+        padding: 4px 10px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>천지산악회 산행 공지</h1>
+      <div class="updated-at">마지막 업데이트: 2026-12-15 10:49:55</div>
+    </header>
+
+    <section class="controls">
+      <div class="tabs" id="categoryTabs">
+        <button class="tab-btn active" data-cat="전체">전체</button>
+        <button class="tab-btn" data-cat="근교">근교</button>
+        <button class="tab-btn" data-cat="원정">원정</button>
+        <button class="tab-btn" data-cat="암벽">암벽</button>
+        <button class="tab-btn" data-cat="대간">대간</button>
+        <button class="tab-btn" data-cat="야등">야등</button>
+        <button class="tab-btn" data-cat="번개">번개</button>
+      </div>
+      <div class="week-filter-bar" id="weekFilterBar">
+        <span class="week-filter-label">주간 빠른 필터:</span>
+        <button type="button" class="week-btn" id="thisWeekBtn" data-week="this">이번주</button>
+        <button type="button" class="week-btn" id="nextWeekBtn" data-week="next">다음주</button>
+      </div>
+      <div class="filter-row">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-box"
+          placeholder="제목 또는 산행 날짜(예: 12월 19일) 검색..."
+        />
+        <div class="date-picker-group" id="datePickerGroup">
+          <button type="button" class="date-picker-trigger" id="datePickerTrigger" aria-expanded="false">
+            <span id="datePickerText">📅 날짜 선택</span>
+          </button>
+          <button type="button" id="dateClearBtn" class="date-clear-btn">초기화</button>
+          <div class="calendar-popover" id="calendarPopover" role="dialog" aria-label="산행 일정 달력">
+            <div class="cal-header">
+              <button type="button" class="cal-nav-btn" id="calPrevBtn" aria-label="이전 달">◀</button>
+              <span class="cal-month-title" id="calMonthTitle"></span>
+              <button type="button" class="cal-nav-btn" id="calNextBtn" aria-label="다음 달">▶</button>
+            </div>
+            <div class="cal-weekdays">
+              <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+            </div>
+            <div class="cal-days" id="calDays"></div>
+            <div class="cal-footer">
+              <button type="button" class="cal-footer-btn" id="calTodayBtn">이번 달로</button>
+              <button type="button" class="cal-footer-btn muted" id="calClearBtn">선택 해제</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="count-info" id="countInfo"></div>
+    <main class="list" id="articleList"></main>
+  </div>
+
+  <script>
+    const ARTICLES = [{"category": "야등", "post_type": "일반", "prefix": "야등", "title": "[2026년 12월 15일 화요일] 남산 야간산행 갑니다. 남산야 31", "comment_count": 5, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229389?boardtype=L&menuid=211&referrerAllArticles=false", "author": "꽃마리", "hiking_date": "12월 15일", "hiking_date_iso": "2026-12-15", "hiking_end_date_iso": "2026-12-15"}, {"category": "암벽", "post_type": "일반", "prefix": "인공 암벽", "title": "[2026.12.16.수요일] 스포츠클라이밍 - 용마암장", "comment_count": 2, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229395?boardtype=L&menuid=209&referrerAllArticles=false", "author": "지나모", "hiking_date": "12월 16일", "hiking_date_iso": "2026-12-16", "hiking_end_date_iso": "2026-12-16"}, {"category": "야등", "post_type": "일반", "prefix": "야등", "title": "2026년 12월 16일(수) 우면산 야간산행", "comment_count": 3, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229369?boardtype=L&menuid=211&referrerAllArticles=false", "author": "너와나", "hiking_date": "12월 16일", "hiking_date_iso": "2026-12-16", "hiking_end_date_iso": "2026-12-16"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "(목욜당일)12월 17일 선자령으로~~~", "comment_count": 3, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229405?boardtype=L&menuid=208&referrerAllArticles=false", "author": "낭만철진", "hiking_date": "12월 17일", "hiking_date_iso": "2026-12-17", "hiking_end_date_iso": "2026-12-17"}, {"category": "대간", "post_type": "일반", "prefix": "백두대간", "title": "2026년 12월 18일(금) 황장산 - 백두대간 22차", "comment_count": 12, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229254?boardtype=L&menuid=210&referrerAllArticles=false", "author": "용아", "hiking_date": "12월 18일", "hiking_date_iso": "2026-12-18", "hiking_end_date_iso": "2026-12-18"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "2026년 12월 18일(금)~20일(일) 코리아둘레길 중 남파랑길 고흥구간 73, 74 & 75코스 트레킹 갑니다~^^", "comment_count": 8, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229127?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "12월 18일", "hiking_date_iso": "2026-12-18", "hiking_end_date_iso": "2026-12-20"}, {"category": "근교", "post_type": "일반", "prefix": "근교 산행", "title": "불암산 [2026.12.19 토요일] 워킹근교", "comment_count": 1, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229403?boardtype=L&menuid=207&referrerAllArticles=false", "author": "승지", "hiking_date": "12월 19일", "hiking_date_iso": "2026-12-19", "hiking_end_date_iso": "2026-12-19"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "★1자리 여유 [2026년 12월 19일 토] 함백산으로 눈꽃산행가요. BAC 100대명산", "comment_count": 25, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229374?boardtype=L&menuid=208&referrerAllArticles=false", "author": "꽃마리", "hiking_date": "12월 19일", "hiking_date_iso": "2026-12-19", "hiking_end_date_iso": "2026-12-19"}, {"category": "근교", "post_type": "일반", "prefix": "근교 산행", "title": "12월 20일(일) 광청종주 산행공지", "comment_count": 4, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229391?boardtype=L&menuid=207&referrerAllArticles=false", "author": "하루", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20"}, {"category": "번개", "post_type": "일반", "prefix": "관람 번개", "title": "[261220일] 영번송년회 함께 하실분~~~", "comment_count": 4, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229392?boardtype=L&menuid=198&referrerAllArticles=false", "author": "산행바라기", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20"}, {"category": "번개", "post_type": "일반", "prefix": "운동 번개", "title": "2026.12.25(금) 크리스마스런(서울숲~남산)", "comment_count": 1, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229344?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 25일", "hiking_date_iso": "2026-12-25", "hiking_end_date_iso": "2026-12-25"}, {"category": "근교", "post_type": "일반", "prefix": "근교 산행", "title": "2026년12월26일(토) 삼성산 산행", "comment_count": 6, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229396?boardtype=L&menuid=207&referrerAllArticles=false", "author": "뉴코난", "hiking_date": "12월 26일", "hiking_date_iso": "2026-12-26", "hiking_end_date_iso": "2026-12-26"}, {"category": "근교", "post_type": "일반", "prefix": "근교 산행", "title": "2026년 12월 27일(일) 경기옛길 중 경흥길 4코스 파발막길로 트레킹 갑니다~^^", "comment_count": 15, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229323?boardtype=L&menuid=207&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "12월 27일", "hiking_date_iso": "2026-12-27", "hiking_end_date_iso": "2026-12-27"}, {"category": "근교", "post_type": "일반", "prefix": "근교 산행", "title": "2027년 1월 1일(금) 신년산행으로 북한산갑니다...", "comment_count": 5, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229327?boardtype=L&menuid=207&referrerAllArticles=false", "author": "용아", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-01"}, {"category": "암벽", "post_type": "일반", "prefix": "자연 암벽", "title": "2027년1월1~2일 고창 선운산 할매바위 갑니다", "comment_count": 31, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229288?boardtype=L&menuid=209&referrerAllArticles=false", "author": "마운틴울프", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-02"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "2027년 1월 3일(일) 경기옛길 중 경흥길 5코스 반월산성길 트레킹 + 포천 아트밸리 관광 갑니다~^^", "comment_count": 10, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229325?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "1월 3일", "hiking_date_iso": "2027-01-03", "hiking_end_date_iso": "2027-01-03"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "2027년01월08일(금)~01월10일(일)제주 한라산(윗세오름,백록담)", "comment_count": 20, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229163?boardtype=L&menuid=208&referrerAllArticles=false", "author": "양락이", "hiking_date": "1월 8일", "hiking_date_iso": "2027-01-08", "hiking_end_date_iso": "2027-01-10"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "27년 01월 09일(토) 소백산 일출 산행 금요무박", "comment_count": 4, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229394?boardtype=L&menuid=208&referrerAllArticles=false", "author": "하루", "hiking_date": "1월 9일", "hiking_date_iso": "2027-01-09", "hiking_end_date_iso": "2027-01-09"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "2027년 1월16일(토) 동서 트레일 [1탄] 아미와 함께 걸어요~~", "comment_count": 33, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229398?boardtype=L&menuid=208&referrerAllArticles=false", "author": "아미", "hiking_date": "1월 16일", "hiking_date_iso": "2027-01-16", "hiking_end_date_iso": "2027-01-16"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "[1차정기산행]2027년 01월 23일 민주지산 - 2호차 신청받습니다.", "comment_count": 91, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229319?boardtype=L&menuid=208&referrerAllArticles=false", "author": "자주빛", "hiking_date": "1월 23일", "hiking_date_iso": "2027-01-23", "hiking_end_date_iso": "2027-01-23"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "2027년 5월 1일(토) ~ 5월 9일(일) 악마의 극한여행 시리즈 13탄 네팔 마르디히말(마차푸차레 전망대) 로 트레킹 갑니다~^^", "comment_count": 19, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/227942?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "5월 1일", "hiking_date_iso": "2027-05-01", "hiking_end_date_iso": "2027-05-09"}];
+    let selectedCategory = "전체";
+    let selectedWeek = ""; // "", "this", "next"
+    let selectedDate = ""; // "YYYY-MM-DD" or ""
+
+    const tabsEl = document.getElementById("categoryTabs");
+    const weekFilterBarEl = document.getElementById("weekFilterBar");
+    const thisWeekBtn = document.getElementById("thisWeekBtn");
+    const nextWeekBtn = document.getElementById("nextWeekBtn");
+    const searchEl = document.getElementById("searchInput");
+    const datePickerGroupEl = document.getElementById("datePickerGroup");
+    const datePickerTriggerEl = document.getElementById("datePickerTrigger");
+    const datePickerTextEl = document.getElementById("datePickerText");
+    const dateClearBtn = document.getElementById("dateClearBtn");
+    const calendarPopoverEl = document.getElementById("calendarPopover");
+    const calMonthTitleEl = document.getElementById("calMonthTitle");
+    const calDaysEl = document.getElementById("calDays");
+    const calPrevBtn = document.getElementById("calPrevBtn");
+    const calNextBtn = document.getElementById("calNextBtn");
+    const calTodayBtn = document.getElementById("calTodayBtn");
+    const calClearBtn = document.getElementById("calClearBtn");
+    const listEl = document.getElementById("articleList");
+    const countEl = document.getElementById("countInfo");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatIsoDate(d) {
+      const y = d.getUTCFullYear();
+      const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+      const day = String(d.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatShortDate(d) {
+      return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+    }
+
+    function getKstTodayUtc() {
+      const nowKst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+      return new Date(Date.UTC(
+        nowKst.getUTCFullYear(),
+        nowKst.getUTCMonth(),
+        nowKst.getUTCDate()
+      ));
+    }
+
+    const INIT_TODAY = getKstTodayUtc();
+    let calViewYear = INIT_TODAY.getUTCFullYear();
+    let calViewMonth = INIT_TODAY.getUTCMonth(); // 0-indexed
+
+    function getKstWeekRange(weekOffset) {
+      const todayUtc = getKstTodayUtc();
+      const dayOfWeek = todayUtc.getUTCDay(); // 0:일 ~ 6:토
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+
+      const monday = new Date(todayUtc);
+      monday.setUTCDate(todayUtc.getUTCDate() + diffToMonday + weekOffset * 7);
+
+      const sunday = new Date(monday);
+      sunday.setUTCDate(monday.getUTCDate() + 6);
+
+      return {
+        startIso: formatIsoDate(monday),
+        endIso: formatIsoDate(sunday),
+        label: `${formatShortDate(monday)}~${formatShortDate(sunday)}`,
+      };
+    }
+
+    const THIS_WEEK = getKstWeekRange(0);
+    const NEXT_WEEK = getKstWeekRange(1);
+    thisWeekBtn.textContent = `이번주 (${THIS_WEEK.label})`;
+    nextWeekBtn.textContent = `다음주 (${NEXT_WEEK.label})`;
+
+    function getBaseActiveArticles(todayIso) {
+      const seenArticleIds = new Set();
+      return ARTICLES.filter((item) => {
+        const itemStart = item.hiking_date_iso || "";
+        const itemEnd = item.hiking_end_date_iso || itemStart;
+        if (itemStart && itemEnd < todayIso) return false;
+        if (selectedCategory !== "전체" && item.category !== selectedCategory) return false;
+        if (selectedCategory === "전체") {
+          const match = item.link.match(new RegExp("/articles/(\\d+)"));
+          if (match) {
+            if (seenArticleIds.has(match[1])) return false;
+            seenArticleIds.add(match[1]);
+          }
+        }
+        return true;
+      });
+    }
+
+    function renderCalendar() {
+      const todayIso = formatIsoDate(getKstTodayUtc());
+      const baseItems = getBaseActiveArticles(todayIso);
+
+      calMonthTitleEl.textContent = `${calViewYear}년 ${calViewMonth + 1}월`;
+
+      const firstDay = new Date(Date.UTC(calViewYear, calViewMonth, 1));
+      const startWeekday = firstDay.getUTCDay();
+      const daysInMonth = new Date(Date.UTC(calViewYear, calViewMonth + 1, 0)).getUTCDate();
+
+      let cellsHtml = "";
+      for (let i = 0; i < startWeekday; i++) {
+        cellsHtml += `<div class="cal-day empty-cell"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(Date.UTC(calViewYear, calViewMonth, day));
+        const iso = formatIsoDate(d);
+        const weekday = d.getUTCDay();
+
+        let count = 0;
+        for (const item of baseItems) {
+          const s = item.hiking_date_iso || "";
+          const e = item.hiking_end_date_iso || s;
+          if (s && s <= iso && iso <= e) {
+            count++;
+          }
+        }
+
+        const classes = ["cal-day"];
+        if (weekday === 0) classes.push("sun");
+        if (weekday === 6) classes.push("sat");
+        if (iso < todayIso) classes.push("past");
+        if (iso === todayIso) classes.push("today");
+        if (count > 0) classes.push("has-events");
+        if (iso === selectedDate) classes.push("selected");
+
+        const badgeHtml = count > 0 ? `<span class="cal-badge">${count}</span>` : "";
+        cellsHtml += `
+          <button type="button" class="${classes.join(" ")}" data-date="${iso}" title="${iso}${count > 0 ? ` (공지 ${count}건)` : ""}">
+            <span>${day}</span>
+            ${badgeHtml}
+          </button>
+        `;
+      }
+
+      calDaysEl.innerHTML = cellsHtml;
+    }
+
+    function openCalendar() {
+      if (selectedDate) {
+        const parts = selectedDate.split("-");
+        calViewYear = Number(parts[0]);
+        calViewMonth = Number(parts[1]) - 1;
+      } else {
+        const today = getKstTodayUtc();
+        calViewYear = today.getUTCFullYear();
+        calViewMonth = today.getUTCMonth();
+      }
+      renderCalendar();
+      calendarPopoverEl.classList.add("open");
+      datePickerTriggerEl.setAttribute("aria-expanded", "true");
+    }
+
+    function closeCalendar() {
+      calendarPopoverEl.classList.remove("open");
+      datePickerTriggerEl.setAttribute("aria-expanded", "false");
+    }
+
+    function updateWeekButtonsUI() {
+      weekFilterBarEl.classList.toggle("hidden", selectedCategory !== "전체");
+      thisWeekBtn.classList.toggle("active", selectedWeek === "this");
+      nextWeekBtn.classList.toggle("active", selectedWeek === "next");
+    }
+
+    function updateDatePickerUI() {
+      if (selectedDate) {
+        const parts = selectedDate.split("-");
+        datePickerTextEl.textContent = `📅 ${Number(parts[1])}월 ${Number(parts[2])}일`;
+        datePickerTriggerEl.classList.add("has-value");
+        dateClearBtn.classList.add("visible");
+      } else {
+        datePickerTextEl.textContent = "📅 날짜 선택";
+        datePickerTriggerEl.classList.remove("has-value");
+        dateClearBtn.classList.remove("visible");
+      }
+    }
+
+    function render() {
+      const query = searchEl.value.trim().toLowerCase();
+      const todayIso = formatIsoDate(getKstTodayUtc());
+
+      updateDatePickerUI();
+      updateWeekButtonsUI();
+      if (calendarPopoverEl.classList.contains("open")) {
+        renderCalendar();
+      }
+
+      let filtered = getBaseActiveArticles(todayIso).filter((item) => {
+        const itemStart = item.hiking_date_iso || "";
+        const itemEnd = item.hiking_end_date_iso || itemStart;
+
+        // 달력 날짜 선택 필터
+        if (selectedDate) {
+          if (!itemStart) return false;
+          if (!(itemStart <= selectedDate && selectedDate <= itemEnd)) return false;
+        }
+
+        // 전체 목록 전용 이번주 / 다음주 필터
+        if (selectedCategory === "전체" && selectedWeek) {
+          if (!itemStart) return false;
+          const range = selectedWeek === "this" ? THIS_WEEK : NEXT_WEEK;
+          if (!(itemStart <= range.endIso && itemEnd >= range.startIso)) return false;
+        }
+
+        if (query) {
+          const target = `${item.title} ${item.hiking_date} ${item.hiking_date_iso || ""} ${item.prefix} ${item.author}`.toLowerCase();
+          if (!target.includes(query)) return false;
+        }
+
+        return true;
+      });
+
+      // 전체적으로 산행 날짜순(가장 가까운 일자가 위로) 정렬
+      filtered = [...filtered].sort((a, b) =>
+        (a.hiking_date_iso || "9999-99-99").localeCompare(b.hiking_date_iso || "9999-99-99")
+      );
+
+      let filterSummary = "";
+      if (selectedCategory === "전체" && selectedWeek === "this") {
+        filterSummary = ` (이번주 ${THIS_WEEK.label})`;
+      } else if (selectedCategory === "전체" && selectedWeek === "next") {
+        filterSummary = ` (다음주 ${NEXT_WEEK.label})`;
+      } else if (selectedDate) {
+        filterSummary = ` (${selectedDate})`;
+      }
+      countEl.textContent = `총 ${filtered.length}건의 산행 공지${filterSummary}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty">조건에 맞는 산행 공지가 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => {
+        const isNoDate = item.hiking_date === "일정 미표기";
+        // 전체 탭에서만 분류 배지 표시 (개별 분류 탭에서는 생략)
+        const categoryBadge = selectedCategory === "전체"
+          ? `<span class="badge badge-cat">[${escapeHtml(item.category)}]</span>`
+          : "";
+        // 머릿글은 구분이 필요한 암벽 게시판만 표시
+        const prefixBadge = (item.category === "암벽" && item.prefix)
+          ? `<span class="badge badge-prefix">[${escapeHtml(item.prefix)}]</span>`
+          : "";
+
+        const commentCount = Number.isFinite(item.comment_count) ? item.comment_count : 0;
+
+        return `
+          <a class="card" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">
+            <div class="date-badge ${isNoDate ? "none" : ""}">
+              ${escapeHtml(item.hiking_date)}
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                ${categoryBadge}
+                ${prefixBadge}
+                <span class="title-text">${escapeHtml(item.title)}</span>
+                <span class="comment-count">(${commentCount})</span>
+              </div>
+            </div>
+            <span class="author">${escapeHtml(item.author)}</span>
+          </a>
+        `;
+      }).join("");
+    }
+
+    tabsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedCategory = btn.dataset.cat;
+      if (selectedCategory !== "전체") {
+        selectedWeek = "";
+      }
+      render();
+    });
+
+    weekFilterBarEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".week-btn");
+      if (!btn) return;
+      const weekType = btn.dataset.week;
+      selectedWeek = selectedWeek === weekType ? "" : weekType;
+      if (selectedWeek) {
+        selectedDate = "";
+      }
+      render();
+    });
+
+    datePickerTriggerEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (calendarPopoverEl.classList.contains("open")) {
+        closeCalendar();
+      } else {
+        openCalendar();
+      }
+    });
+
+    calPrevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      calViewMonth -= 1;
+      if (calViewMonth < 0) {
+        calViewMonth = 11;
+        calViewYear -= 1;
+      }
+      renderCalendar();
+    });
+
+    calNextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      calViewMonth += 1;
+      if (calViewMonth > 11) {
+        calViewMonth = 0;
+        calViewYear += 1;
+      }
+      renderCalendar();
+    });
+
+    calTodayBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const today = getKstTodayUtc();
+      calViewYear = today.getUTCFullYear();
+      calViewMonth = today.getUTCMonth();
+      renderCalendar();
+    });
+
+    calClearBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      selectedDate = "";
+      closeCalendar();
+      render();
+    });
+
+    calDaysEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const btn = e.target.closest(".cal-day[data-date]");
+      if (!btn) return;
+      selectedDate = btn.dataset.date;
+      selectedWeek = "";
+      closeCalendar();
+      render();
+    });
+
+    dateClearBtn.addEventListener("click", () => {
+      selectedDate = "";
+      closeCalendar();
+      render();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!datePickerGroupEl.contains(e.target)) {
+        closeCalendar();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeCalendar();
+    });
+
+    searchEl.addEventListener("input", render);
+
+    render();
+  </script>
+</body>
+</html>
