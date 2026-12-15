@@ -699,17 +699,18 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
       min-width: 0;
     }}
     .card-title-row {{
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
+      display: block;
+      line-height: 1.55;
     }}
     .badge {{
       display: inline-block;
+      vertical-align: middle;
       padding: 2px 8px;
+      margin-right: 5px;
       border-radius: 6px;
       font-size: 0.75rem;
       font-weight: 700;
+      line-height: 1.4;
     }}
     .badge-cat {{
       background: #e0f2fe;
@@ -724,15 +725,18 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
       color: #374151;
     }}
     .title-text {{
+      vertical-align: middle;
       font-size: 1rem;
       font-weight: 600;
       word-break: break-word;
     }}
     .comment-count {{
+      display: inline-block;
+      vertical-align: middle;
       font-size: 0.9rem;
       font-weight: 700;
       color: var(--accent);
-      margin-left: 2px;
+      margin-left: 5px;
       white-space: nowrap;
     }}
     .author {{
@@ -1112,12 +1116,7 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
               ${{escapeHtml(item.hiking_date)}}
             </div>
             <div class="card-body">
-              <div class="card-title-row">
-                ${{categoryBadge}}
-                ${{prefixBadge}}
-                <span class="title-text">${{escapeHtml(item.title)}}</span>
-                <span class="comment-count">(${{commentCount}})</span>
-              </div>
+              <div class="card-title-row">${{categoryBadge}}${{prefixBadge}}<span class="title-text">${{escapeHtml(item.title)}}</span><span class="comment-count">(${{commentCount}})</span></div>
             </div>
             <span class="author">${{escapeHtml(item.author)}}</span>
           </a>

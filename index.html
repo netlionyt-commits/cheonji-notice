@@ -386,17 +386,18 @@
       min-width: 0;
     }
     .card-title-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
+      display: block;
+      line-height: 1.55;
     }
     .badge {
       display: inline-block;
+      vertical-align: middle;
       padding: 2px 8px;
+      margin-right: 5px;
       border-radius: 6px;
       font-size: 0.75rem;
       font-weight: 700;
+      line-height: 1.4;
     }
     .badge-cat {
       background: #e0f2fe;
@@ -411,15 +412,18 @@
       color: #374151;
     }
     .title-text {
+      vertical-align: middle;
       font-size: 1rem;
       font-weight: 600;
       word-break: break-word;
     }
     .comment-count {
+      display: inline-block;
+      vertical-align: middle;
       font-size: 0.9rem;
       font-weight: 700;
       color: var(--accent);
-      margin-left: 2px;
+      margin-left: 5px;
       white-space: nowrap;
     }
     .author {
@@ -485,7 +489,7 @@
   <div class="container">
     <header>
       <h1>천지산악회 산행 공지</h1>
-      <div class="updated-at">마지막 업데이트: 2026-12-15 11:03:49</div>
+      <div class="updated-at">마지막 업데이트: 2026-12-15 11:06:21</div>
     </header>
 
     <section class="controls">
@@ -799,12 +803,7 @@
               ${escapeHtml(item.hiking_date)}
             </div>
             <div class="card-body">
-              <div class="card-title-row">
-                ${categoryBadge}
-                ${prefixBadge}
-                <span class="title-text">${escapeHtml(item.title)}</span>
-                <span class="comment-count">(${commentCount})</span>
-              </div>
+              <div class="card-title-row">${categoryBadge}${prefixBadge}<span class="title-text">${escapeHtml(item.title)}</span><span class="comment-count">(${commentCount})</span></div>
             </div>
             <span class="author">${escapeHtml(item.author)}</span>
           </a>
