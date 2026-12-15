@@ -772,10 +772,25 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
       header h1 {{
         font-size: 1.6rem;
       }}
+      .filter-row {{
+        flex-direction: column;
+        align-items: stretch;
+      }}
+      .search-box {{
+        width: 100%;
+        min-width: 0;
+      }}
+      .date-picker-group {{
+        width: 100%;
+      }}
+      .date-picker-trigger {{
+        flex: 1;
+        justify-content: center;
+      }}
       .calendar-popover {{
-        right: auto;
         left: 0;
-        width: min(320px, calc(100vw - 48px));
+        right: 0;
+        width: 100%;
       }}
       .card {{
         flex-wrap: wrap;
