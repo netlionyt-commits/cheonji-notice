@@ -857,6 +857,7 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
 
   <script>
     const ARTICLES = {articles_json};
+    const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     let selectedCategory = "전체";
     let selectedWeek = ""; // "", "this", "next"
     let selectedDate = ""; // "YYYY-MM-DD" or ""
@@ -887,6 +888,15 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }}
+
+    function getArticleLink(link) {{
+      if (!IS_MOBILE) return link;
+      const match = link.match(new RegExp("/cafes/(\\\\d+)/articles/(\\\\d+)"));
+      if (match) {{
+        return `https://m.cafe.naver.com/ca-fe/web/cafes/${{match[1]}}/articles/${{match[2]}}`;
+      }}
+      return link;
     }}
 
     function formatIsoDate(d) {{
@@ -1109,9 +1119,10 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
           : "";
 
         const commentCount = Number.isFinite(item.comment_count) ? item.comment_count : 0;
+        const targetLink = getArticleLink(item.link);
 
         return `
-          <a class="card" href="${{escapeHtml(item.link)}}" target="_blank" rel="noopener noreferrer">
+          <a class="card" href="${{escapeHtml(targetLink)}}" target="_blank" rel="noopener noreferrer">
             <div class="date-badge ${{isNoDate ? "none" : ""}}">
               ${{escapeHtml(item.hiking_date)}}
             </div>
