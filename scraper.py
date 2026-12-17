@@ -1156,9 +1156,11 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       selectedCategory = btn.dataset.cat;
-      if (selectedCategory !== "전체") {{
-        selectedWeek = "";
-      }}
+      // 현재 탭을 다시 누르거나 다른 분류 탭으로 이동할 때 검색어·날짜·주간 필터를 모두 초기화
+      searchEl.value = "";
+      selectedDate = "";
+      selectedWeek = "";
+      closeCalendar();
       render();
     }});
 
