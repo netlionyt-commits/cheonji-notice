@@ -873,6 +873,8 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
   <script>
     const ARTICLES = {articles_json};
     const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    const FILTER_STORAGE_KEY = "cheonji_notice_filters_v1";
+    const VALID_CATEGORIES = new Set(["전체", "근교", "원정", "암벽", "대간", "야등", "번개"]);
     let selectedCategory = "전체";
     let selectedWeek = ""; // "", "this", "next"
     let selectedDate = ""; // "YYYY-MM-DD" or ""
@@ -1067,7 +1069,51 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
       }}
     }}
 
+    function saveFilters() {{
+      try {{
+        localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify({{
+          category: selectedCategory,
+          week: selectedWeek,
+          date: selectedDate,
+          query: searchEl.value,
+        }}));
+      }} catch (err) {{}}
+    }}
+
+    function loadFilters() {{
+      try {{
+        const raw = localStorage.getItem(FILTER_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== "object") return;
+
+        if (typeof saved.category === "string" && VALID_CATEGORIES.has(saved.category)) {{
+          selectedCategory = saved.category;
+        }}
+        if (selectedCategory === "전체" && (saved.week === "this" || saved.week === "next")) {{
+          selectedWeek = saved.week;
+        }} else {{
+          selectedWeek = "";
+        }}
+        if (typeof saved.date === "string" && new RegExp("^\\\\d{{4}}-\\\\d{{2}}-\\\\d{{2}}$").test(saved.date)) {{
+          const todayIso = formatIsoDate(getKstTodayUtc());
+          if (saved.date >= todayIso) {{
+            selectedDate = saved.date;
+            selectedWeek = "";
+          }}
+        }}
+        if (typeof saved.query === "string") {{
+          searchEl.value = saved.query;
+        }}
+
+        document.querySelectorAll(".tab-btn").forEach((b) => {{
+          b.classList.toggle("active", b.dataset.cat === selectedCategory);
+        }});
+      }} catch (err) {{}}
+    }}
+
     function render() {{
+      saveFilters();
       const query = searchEl.value.trim().toLowerCase();
       const todayIso = formatIsoDate(getKstTodayUtc());
 
@@ -1247,6 +1293,7 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
 
     searchEl.addEventListener("input", render);
 
+    loadFilters();
     render();
   </script>
 </body>
