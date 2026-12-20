@@ -132,6 +132,53 @@ def extract_hiking_date_info(title: str, ref_date: date | None = None) -> tuple[
     return "일정 미표기", "", ""
 
 
+def extract_hike_summary(
+    title: str, category: str, start_iso: str, end_iso: str
+) -> tuple[str, list[str]]:
+    """
+    게시글 제목과 날짜 정보로 산행카드 요약정보(기간 라벨, 키워드 태그 목록)를 생성합니다.
+    네이버 카페 개별 게시글 본문은 비로그인 접근이 차단되므로 공개 제목 정보만 활용합니다.
+    """
+    duration_label = ""
+    if start_iso:
+        try:
+            start_dt = date.fromisoformat(start_iso)
+            end_dt = date.fromisoformat(end_iso) if end_iso else start_dt
+            days = (end_dt - start_dt).days + 1
+            if days >= 2:
+                duration_label = f"{days - 1}박 {days}일"
+            elif days == 1:
+                duration_label = "당일"
+        except ValueError:
+            pass
+
+    tag_rules = [
+        ("정기산행", r"정기\s*산행"),
+        ("신년산행", r"신년\s*(?:일출)?\s*산행"),
+        ("일출", r"일출"),
+        ("무박", r"무박"),
+        ("종주", r"종주"),
+        ("트레킹", r"트레킹|트래킹"),
+        ("둘레길", r"둘레길|옛길|트레일"),
+        ("해외", r"네팔|히말|마르디|일본|대만|해외"),
+        ("야간", r"야간|야등"),
+        ("러닝", r"런|러닝"),
+        ("송년회", r"송년회|신년회"),
+        ("버스·추가접수", r"호차"),
+    ]
+
+    tags: list[str] = []
+    title_text = title or ""
+    for label, pattern in tag_rules:
+        if re.search(pattern, title_text, re.IGNORECASE):
+            if label not in tags:
+                tags.append(label)
+        if len(tags) >= 4:
+            break
+
+    return duration_label, tags
+
+
 def extract_article_id(link: str) -> str:
     """네이버 카페 게시글 링크에서 article_id 숫자를 추출합니다."""
     if not link:
@@ -270,6 +317,10 @@ def parse_board_html(page_html: str, category: str) -> list[dict]:
             if end_iso < kst_today_iso:
                 continue
 
+        duration_label, summary_tags = extract_hike_summary(
+            raw_title, category, hiking_date_iso, hiking_end_date_iso
+        )
+
         articles.append(
             {
                 "category": category,
@@ -283,6 +334,8 @@ def parse_board_html(page_html: str, category: str) -> list[dict]:
                 "hiking_date": hiking_date,
                 "hiking_date_iso": hiking_date_iso,
                 "hiking_end_date_iso": hiking_end_date_iso,
+                "duration_label": duration_label,
+                "summary_tags": summary_tags,
             }
         )
 
@@ -704,13 +757,47 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
     .count-info {{
       font-size: 0.875rem;
       color: var(--muted);
-      margin-bottom: 10px;
       padding-left: 4px;
+    }}
+    .list-toolbar {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }}
+    .view-toggle {{
+      display: inline-flex;
+      background: #e5e7eb;
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }}
+    .view-btn {{
+      border: none;
+      background: transparent;
+      color: #4b5563;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }}
+    .view-btn.active {{
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     }}
     .list {{
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }}
+    .list.hidden,
+    .calendar-view.hidden {{
+      display: none;
     }}
     .card {{
       display: flex;
@@ -720,7 +807,6 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 16px;
-      text-decoration: none;
       color: inherit;
       transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
     }}
@@ -728,6 +814,252 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
       transform: translateY(-1px);
       border-color: var(--primary);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }}
+    .card-main-link {{
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+    }}
+    .card-actions {{
+      flex-shrink: 0;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }}
+    .card-meta-row {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+    }}
+    .meta-chip {{
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.4;
+      white-space: nowrap;
+    }}
+    .meta-dday {{
+      background: #dcfce7;
+      color: #166534;
+    }}
+    .meta-dday.soon {{
+      background: #fee2e2;
+      color: #b91c1c;
+    }}
+    .meta-dday.ongoing {{
+      background: #ffedd5;
+      color: #c2410c;
+    }}
+    .meta-duration {{
+      background: #ede9fe;
+      color: #6d28d9;
+    }}
+    .meta-range {{
+      background: #f3f4f6;
+      color: #4b5563;
+      font-weight: 600;
+    }}
+    .meta-tag {{
+      background: #f0f9ff;
+      color: #0369a1;
+      font-weight: 600;
+    }}
+    .ics-btn {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }}
+    .ics-btn:hover {{
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }}
+    .calendar-view {{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }}
+    .fullcal-header {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }}
+    .fullcal-nav {{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }}
+    .fullcal-title {{
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      min-width: 110px;
+      text-align: center;
+    }}
+    .fullcal-legend {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }}
+    .legend-dot {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }}
+    .legend-dot::before {{
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }}
+    .cat-근교 {{ background: #dcfce7; color: #166534; }}
+    .cat-원정 {{ background: #dbeafe; color: #1d4ed8; }}
+    .cat-암벽 {{ background: #fee2e2; color: #b91c1c; }}
+    .cat-대간 {{ background: #ede9fe; color: #6d28d9; }}
+    .cat-야등 {{ background: #fef3c7; color: #92400e; }}
+    .cat-번개 {{ background: #e0f2fe; color: #0369a1; }}
+    .legend-dot.l-근교::before {{ background: #16a34a; }}
+    .legend-dot.l-원정::before {{ background: #2563eb; }}
+    .legend-dot.l-암벽::before {{ background: #dc2626; }}
+    .legend-dot.l-대간::before {{ background: #7c3aed; }}
+    .legend-dot.l-야등::before {{ background: #d97706; }}
+    .legend-dot.l-번개::before {{ background: #0284c7; }}
+    .fullcal-weekdays {{
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }}
+    .fullcal-weekdays span:first-child {{ color: #dc2626; }}
+    .fullcal-weekdays span:last-child {{ color: #2563eb; }}
+    .fullcal-grid {{
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }}
+    .fullcal-cell {{
+      min-height: 92px;
+      border: 1px solid #f1f5f9;
+      border-radius: 10px;
+      padding: 5px;
+      background: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.12s ease, background 0.12s ease;
+      overflow: hidden;
+    }}
+    .fullcal-cell:hover {{
+      border-color: var(--primary);
+      background: #f8fafc;
+    }}
+    .fullcal-cell.empty-cell {{
+      background: #f8fafc;
+      border-color: transparent;
+      cursor: default;
+    }}
+    .fullcal-cell.is-today {{
+      border: 2px solid var(--primary);
+      background: #f0fdf4;
+    }}
+    .fullcal-cell.is-selected {{
+      border: 2px solid var(--accent);
+      background: #fff7ed;
+    }}
+    .fullcal-day-num {{
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #374151;
+      line-height: 1.2;
+      margin-bottom: 1px;
+    }}
+    .fullcal-cell.is-sun .fullcal-day-num {{ color: #dc2626; }}
+    .fullcal-cell.is-sat .fullcal-day-num {{ color: #2563eb; }}
+    .fullcal-event {{
+      display: block;
+      width: 100%;
+      border: none;
+      text-align: left;
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }}
+    .fullcal-event.is-global {{
+      background: #fef3c7;
+      color: #92400e;
+      border-left: 3px solid #f59e0b;
+    }}
+    .fullcal-more {{
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 700;
+      padding-left: 3px;
+    }}
+    .cal-detail-panel {{
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }}
+    .cal-detail-title {{
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+    }}
+    .cal-detail-list {{
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }}
+    .cal-undated {{
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }}
+    .cal-undated-title {{
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
     }}
     .card.global-notice {{
       background: #fffbeb;
@@ -866,21 +1198,42 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
       }}
       .card {{
         flex-wrap: wrap;
-        align-items: center;
+        align-items: flex-start;
         gap: 10px;
+      }}
+      .card-main-link {{
+        flex-wrap: wrap;
+        flex-basis: 100%;
+        gap: 8px;
       }}
       .date-badge {{
         min-width: auto;
         padding: 4px 10px;
       }}
       .card-body {{
-        order: 3;
         flex-basis: 100%;
       }}
+      .card-actions {{
+        width: 100%;
+        margin-left: 0;
+        justify-content: space-between;
+        padding-top: 6px;
+        border-top: 1px dashed #e5e7eb;
+      }}
       .author {{
-        order: 2;
         padding: 4px 10px;
         font-size: 0.8rem;
+      }}
+      .fullcal-cell {{
+        min-height: 68px;
+        padding: 3px;
+      }}
+      .fullcal-event {{
+        font-size: 0.62rem;
+        padding: 1px 3px;
+      }}
+      .calendar-view {{
+        padding: 10px;
       }}
     }}
   </style>
@@ -938,8 +1291,38 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
       </div>
     </section>
 
-    <div class="count-info" id="countInfo"></div>
+    <div class="list-toolbar">
+      <div class="count-info" id="countInfo"></div>
+      <div class="view-toggle" role="group" aria-label="보기 방식 전환">
+        <button type="button" class="view-btn active" id="viewListBtn" data-view="list">📋 리스트</button>
+        <button type="button" class="view-btn" id="viewCalendarBtn" data-view="calendar">📅 달력</button>
+      </div>
+    </div>
     <main class="list" id="articleList"></main>
+    <section class="calendar-view hidden" id="calendarView" aria-label="월간 산행 달력">
+      <div class="fullcal-header">
+        <div class="fullcal-nav">
+          <button type="button" class="cal-nav-btn" id="fullCalPrevBtn" aria-label="이전 달">◀</button>
+          <span class="fullcal-title" id="fullCalTitle"></span>
+          <button type="button" class="cal-nav-btn" id="fullCalNextBtn" aria-label="다음 달">▶</button>
+          <button type="button" class="cal-footer-btn" id="fullCalTodayBtn">이번 달</button>
+        </div>
+        <div class="fullcal-legend">
+          <span class="legend-dot l-근교">근교</span>
+          <span class="legend-dot l-원정">원정</span>
+          <span class="legend-dot l-암벽">암벽</span>
+          <span class="legend-dot l-대간">대간</span>
+          <span class="legend-dot l-야등">야등</span>
+          <span class="legend-dot l-번개">번개</span>
+        </div>
+      </div>
+      <div class="fullcal-weekdays">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="fullcal-grid" id="fullCalGrid"></div>
+      <div class="cal-detail-panel" id="calDetailPanel"></div>
+      <div class="cal-undated" id="calUndatedPanel"></div>
+    </section>
   </div>
 
   <script>
@@ -950,6 +1333,11 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
     let selectedCategory = "전체";
     let selectedWeek = ""; // "", "this", "next"
     let selectedDate = ""; // "YYYY-MM-DD" or ""
+    let viewMode = "list"; // "list" | "calendar"
+    let fullCalYear = 0;
+    let fullCalMonth = 0; // 0-indexed
+    let fullCalSelectedDate = "";
+    let currentFilteredMap = new Map();
 
     const tabsEl = document.getElementById("categoryTabs");
     const weekFilterBarEl = document.getElementById("weekFilterBar");
@@ -969,6 +1357,16 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
     const calClearBtn = document.getElementById("calClearBtn");
     const listEl = document.getElementById("articleList");
     const countEl = document.getElementById("countInfo");
+    const viewListBtn = document.getElementById("viewListBtn");
+    const viewCalendarBtn = document.getElementById("viewCalendarBtn");
+    const calendarViewEl = document.getElementById("calendarView");
+    const fullCalPrevBtn = document.getElementById("fullCalPrevBtn");
+    const fullCalNextBtn = document.getElementById("fullCalNextBtn");
+    const fullCalTodayBtn = document.getElementById("fullCalTodayBtn");
+    const fullCalTitleEl = document.getElementById("fullCalTitle");
+    const fullCalGridEl = document.getElementById("fullCalGrid");
+    const calDetailPanelEl = document.getElementById("calDetailPanel");
+    const calUndatedPanelEl = document.getElementById("calUndatedPanel");
 
     function escapeHtml(str) {{
       return String(str)
@@ -1011,6 +1409,152 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
     const INIT_TODAY = getKstTodayUtc();
     let calViewYear = INIT_TODAY.getUTCFullYear();
     let calViewMonth = INIT_TODAY.getUTCMonth(); // 0-indexed
+    fullCalYear = INIT_TODAY.getUTCFullYear();
+    fullCalMonth = INIT_TODAY.getUTCMonth();
+    fullCalSelectedDate = formatIsoDate(INIT_TODAY);
+
+    function parseIsoUtc(isoStr) {{
+      const [y, m, d] = isoStr.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }}
+
+    function diffDaysIso(fromIso, toIso) {{
+      return Math.round((parseIsoUtc(toIso) - parseIsoUtc(fromIso)) / 86400000);
+    }}
+
+    function formatKoreanShortDate(isoStr) {{
+      const parts = isoStr.split("-");
+      return `${{Number(parts[1])}}월 ${{Number(parts[2])}}일`;
+    }}
+
+    function getArticleKey(item) {{
+      return `${{item.category}}|${{item.link}}`;
+    }}
+
+    function computeSummaryMeta(item, todayIso) {{
+      const startIso = item.hiking_date_iso || "";
+      const endIso = item.hiking_end_date_iso || startIso;
+      let ddayLabel = "";
+      let ddayClass = "";
+      let durationLabel = item.duration_label || "";
+      let rangeLabel = "";
+
+      if (startIso) {{
+        const startDiff = diffDaysIso(todayIso, startIso);
+        const endDiff = diffDaysIso(todayIso, endIso);
+        if (startDiff > 0) {{
+          ddayLabel = `D-${{startDiff}}`;
+          if (startDiff <= 3) ddayClass = "soon";
+        }} else if (startDiff === 0 && endDiff === 0) {{
+          ddayLabel = "오늘";
+          ddayClass = "ongoing";
+        }} else if (startDiff <= 0 && endDiff >= 0) {{
+          ddayLabel = "진행중";
+          ddayClass = "ongoing";
+        }}
+
+        const days = diffDaysIso(startIso, endIso) + 1;
+        if (!durationLabel && days >= 2) {{
+          durationLabel = `${{days - 1}}박 ${{days}}일`;
+        }}
+        if (endIso && endIso > startIso) {{
+          rangeLabel = `${{formatKoreanShortDate(startIso)}} ~ ${{formatKoreanShortDate(endIso)}}`;
+        }}
+      }}
+
+      let tags = Array.isArray(item.summary_tags) ? item.summary_tags : [];
+      if (tags.length === 0 && item.title) {{
+        const fallbackRules = [
+          ["정기산행", /정기\\s*산행/i],
+          ["신년산행", /신년\\s*(?:일출)?\\s*산행/i],
+          ["일출", /일출/i],
+          ["무박", /무박/i],
+          ["종주", /종주/i],
+          ["트레킹", /트레킹|트래킹/i],
+          ["둘레길", /둘레길|옛길|트레일/i],
+          ["해외", /네팔|히말|마르디|일본|대만|해외/i],
+          ["야간", /야간|야등/i],
+          ["러닝", /런|러닝/i],
+          ["송년회", /송년회|신년회/i],
+          ["버스·추가접수", /호차/i],
+        ];
+        const found = [];
+        for (const [label, re] of fallbackRules) {{
+          if (re.test(item.title)) found.push(label);
+          if (found.length >= 4) break;
+        }}
+        tags = found;
+      }}
+
+      return {{ ddayLabel, ddayClass, durationLabel, rangeLabel, tags }};
+    }}
+
+    function escapeIcsText(str) {{
+      return String(str || "")
+        .replace(/\\\\/g, "\\\\\\\\")
+        .replace(/\\n/g, "\\\\n")
+        .replace(/,/g, "\\\\,")
+        .replace(/;/g, "\\\\;");
+    }}
+
+    function toIcsDate(isoStr) {{
+      return isoStr.replace(/-/g, "");
+    }}
+
+    function addDaysIso(isoStr, days) {{
+      const d = parseIsoUtc(isoStr);
+      d.setUTCDate(d.getUTCDate() + days);
+      return formatIsoDate(d);
+    }}
+
+    function downloadIcs(item) {{
+      const startIso = item.hiking_date_iso || "";
+      if (!startIso) return;
+      const endIso = item.hiking_end_date_iso || startIso;
+      const endExclusiveIso = addDaysIso(endIso, 1);
+      const idMatch = String(item.link || "").match(/\\/articles\\/(\\d+)/);
+      const uid = `${{idMatch ? idMatch[1] : Date.now()}}-${{startIso}}@cheonji.solo2040`;
+      const now = new Date();
+      const dtStamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const meta = computeSummaryMeta(item, formatIsoDate(getKstTodayUtc()));
+      const descParts = [
+        `유형: ${{item.category}}`,
+        `공지자: ${{item.author}}`,
+      ];
+      if (meta.durationLabel) descParts.push(`일정: ${{meta.durationLabel}}`);
+      if (meta.tags.length > 0) descParts.push(`키워드: ${{meta.tags.map((t) => "#" + t).join(" ")}}`);
+      descParts.push(`원문: ${{getArticleLink(item.link)}}`);
+
+      const summary = `[천지/${{item.category}}] ${{item.title}}`;
+      const icsLines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Cheonji Hiking Club//Notice Dashboard//KO",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        `UID:${{uid}}`,
+        `DTSTAMP:${{dtStamp}}`,
+        `DTSTART;VALUE=DATE:${{toIcsDate(startIso)}}`,
+        `DTEND;VALUE=DATE:${{toIcsDate(endExclusiveIso)}}`,
+        `SUMMARY:${{escapeIcsText(summary)}}`,
+        `DESCRIPTION:${{escapeIcsText(descParts.join("\\n"))}}`,
+        `URL:${{getArticleLink(item.link)}}`,
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ];
+
+      const blob = new Blob([icsLines.join("\\r\\n") + "\\r\\n"], {{ type: "text/calendar;charset=utf-8" }});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeTitle = String(item.title || "산행").replace(/[\\\\/:*?\"<>|\\s]+/g, "_").slice(0, 30);
+      a.href = url;
+      a.download = `${{startIso}}_${{safeTitle}}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }}
 
     function getKstWeekRange(weekOffset) {{
       const todayUtc = getKstTodayUtc();
@@ -1148,6 +1692,7 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
           week: selectedWeek,
           date: selectedDate,
           query: searchEl.value,
+          viewMode,
         }}));
       }} catch (err) {{}}
     }}
@@ -1177,11 +1722,161 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
         if (typeof saved.query === "string") {{
           searchEl.value = saved.query;
         }}
+        if (saved.viewMode === "list" || saved.viewMode === "calendar") {{
+          viewMode = saved.viewMode;
+        }}
 
         document.querySelectorAll(".tab-btn").forEach((b) => {{
           b.classList.toggle("active", b.dataset.cat === selectedCategory);
         }});
       }} catch (err) {{}}
+    }}
+
+    function renderCardHtml(item, todayIso) {{
+      const isNoDate = item.hiking_date === "일정 미표기";
+      const isGlobalNotice = Boolean(item.is_global_notice);
+      const globalBadge = isGlobalNotice
+        ? `<span class="badge badge-global">전체공지</span>`
+        : "";
+      const categoryBadge = selectedCategory === "전체"
+        ? `<span class="badge badge-cat">[${{escapeHtml(item.category)}}]</span>`
+        : "";
+      const prefixBadge = (item.category === "암벽" && item.prefix)
+        ? `<span class="badge badge-prefix">[${{escapeHtml(item.prefix)}}]</span>`
+        : "";
+
+      const commentCount = Number.isFinite(item.comment_count) ? item.comment_count : 0;
+      const targetLink = getArticleLink(item.link);
+      const meta = computeSummaryMeta(item, todayIso);
+      const metaChips = [];
+      if (meta.ddayLabel) {{
+        metaChips.push(`<span class="meta-chip meta-dday ${{meta.ddayClass}}">${{escapeHtml(meta.ddayLabel)}}</span>`);
+      }}
+      if (meta.durationLabel && meta.durationLabel !== "당일") {{
+        metaChips.push(`<span class="meta-chip meta-duration">${{escapeHtml(meta.durationLabel)}}</span>`);
+      }}
+      if (meta.rangeLabel) {{
+        metaChips.push(`<span class="meta-chip meta-range">${{escapeHtml(meta.rangeLabel)}}</span>`);
+      }}
+      for (const tag of meta.tags) {{
+        metaChips.push(`<span class="meta-chip meta-tag">#${{escapeHtml(tag)}}</span>`);
+      }}
+      const metaRowHtml = metaChips.length > 0
+        ? `<div class="card-meta-row">${{metaChips.join("")}}</div>`
+        : "";
+
+      const articleKey = getArticleKey(item);
+      const icsBtnHtml = item.hiking_date_iso
+        ? `<button type="button" class="ics-btn" data-ics-key="${{escapeHtml(articleKey)}}" title="구글/아이폰 캘린더에 추가(.ics)">📅 캘린더</button>`
+        : "";
+
+      return `
+        <div class="card${{isGlobalNotice ? " global-notice" : ""}}">
+          <a class="card-main-link" href="${{escapeHtml(targetLink)}}" target="_blank" rel="noopener noreferrer">
+            <div class="date-badge ${{isNoDate ? "none" : ""}}">
+              ${{escapeHtml(item.hiking_date)}}
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">${{globalBadge}}${{categoryBadge}}${{prefixBadge}}<span class="title-text">${{escapeHtml(item.title)}}</span><span class="comment-count">(${{commentCount}})</span></div>
+              ${{metaRowHtml}}
+            </div>
+          </a>
+          <div class="card-actions">
+            <span class="author">${{escapeHtml(item.author)}}</span>
+            ${{icsBtnHtml}}
+          </div>
+        </div>
+      `;
+    }}
+
+    function renderCalDetail(filtered, todayIso) {{
+      if (!fullCalSelectedDate) {{
+        calDetailPanelEl.innerHTML = `<div class="cal-detail-title">날짜를 선택하면 해당 일자의 산행 공지를 볼 수 있습니다.</div>`;
+        return;
+      }}
+      const dayItems = filtered.filter((item) => {{
+        const s = item.hiking_date_iso || "";
+        const e = item.hiking_end_date_iso || s;
+        return s && s <= fullCalSelectedDate && fullCalSelectedDate <= e;
+      }});
+      const label = formatKoreanShortDate(fullCalSelectedDate);
+      if (dayItems.length === 0) {{
+        calDetailPanelEl.innerHTML = `<div class="cal-detail-title">${{label}} (${{fullCalSelectedDate}}) — 예정된 산행 공지가 없습니다.</div>`;
+        return;
+      }}
+      calDetailPanelEl.innerHTML = `
+        <div class="cal-detail-title">${{label}} 산행 공지 (${{dayItems.length}}건)</div>
+        <div class="cal-detail-list">${{dayItems.map((item) => renderCardHtml(item, todayIso)).join("")}}</div>
+      `;
+    }}
+
+    function renderFullCalendar(filtered, todayIso) {{
+      fullCalTitleEl.textContent = `${{fullCalYear}}년 ${{fullCalMonth + 1}}월`;
+      const firstDay = new Date(Date.UTC(fullCalYear, fullCalMonth, 1));
+      const startDow = firstDay.getUTCDay();
+      const daysInMonth = new Date(Date.UTC(fullCalYear, fullCalMonth + 1, 0)).getUTCDate();
+
+      let html = "";
+      for (let i = 0; i < startDow; i++) {{
+        html += `<div class="fullcal-cell empty-cell" aria-hidden="true"></div>`;
+      }}
+
+      for (let day = 1; day <= daysInMonth; day++) {{
+        const iso = `${{fullCalYear}}-${{String(fullCalMonth + 1).padStart(2, "0")}}-${{String(day).padStart(2, "0")}}`;
+        const dow = (startDow + day - 1) % 7;
+        const dayItems = filtered.filter((item) => {{
+          const s = item.hiking_date_iso || "";
+          const e = item.hiking_end_date_iso || s;
+          return s && s <= iso && iso <= e;
+        }});
+
+        const classes = ["fullcal-cell"];
+        if (dow === 0) classes.push("is-sun");
+        if (dow === 6) classes.push("is-sat");
+        if (iso === todayIso) classes.push("is-today");
+        if (iso === fullCalSelectedDate) classes.push("is-selected");
+
+        const maxVisible = 3;
+        const eventsHtml = dayItems.slice(0, maxVisible).map((item) => {{
+          const evClass = item.is_global_notice
+            ? "fullcal-event is-global"
+            : `fullcal-event cat-${{escapeHtml(item.category)}}`;
+          const shortTitle = `[${{item.category}}] ${{item.title}}`;
+          return `<button type="button" class="${{evClass}}" data-date="${{iso}}" title="${{escapeHtml(shortTitle)}}">${{escapeHtml(item.title)}}</button>`;
+        }}).join("");
+
+        const moreHtml = dayItems.length > maxVisible
+          ? `<div class="fullcal-more">+${{dayItems.length - maxVisible}}건</div>`
+          : "";
+
+        html += `
+          <div class="${{classes.join(" ")}}" data-date="${{iso}}">
+            <div class="fullcal-day-num">${{day}}</div>
+            ${{eventsHtml}}
+            ${{moreHtml}}
+          </div>
+        `;
+      }}
+
+      fullCalGridEl.innerHTML = html;
+      renderCalDetail(filtered, todayIso);
+
+      const undatedItems = filtered.filter((item) => !item.hiking_date_iso);
+      if (undatedItems.length > 0) {{
+        calUndatedPanelEl.innerHTML = `
+          <div class="cal-undated-title">일정 미표기 공지 (${{undatedItems.length}}건)</div>
+          <div class="cal-detail-list">${{undatedItems.map((item) => renderCardHtml(item, todayIso)).join("")}}</div>
+        `;
+      }} else {{
+        calUndatedPanelEl.innerHTML = "";
+      }}
+    }}
+
+    function updateViewToggleUI() {{
+      viewListBtn.classList.toggle("active", viewMode === "list");
+      viewCalendarBtn.classList.toggle("active", viewMode === "calendar");
+      listEl.classList.toggle("hidden", viewMode !== "list");
+      calendarViewEl.classList.toggle("hidden", viewMode !== "calendar");
     }}
 
     function render() {{
@@ -1191,6 +1886,7 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
 
       updateDatePickerUI();
       updateWeekButtonsUI();
+      updateViewToggleUI();
       if (calendarPopoverEl.classList.contains("open")) {{
         renderCalendar();
       }}
@@ -1213,7 +1909,8 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
         }}
 
         if (query) {{
-          const target = `${{item.title}} ${{item.hiking_date}} ${{item.hiking_date_iso || ""}} ${{item.prefix}} ${{item.author}}`.toLowerCase();
+          const meta = computeSummaryMeta(item, todayIso);
+          const target = `${{item.title}} ${{item.hiking_date}} ${{item.hiking_date_iso || ""}} ${{item.prefix}} ${{item.author}} ${{meta.tags.join(" ")}}`.toLowerCase();
           if (!target.includes(query)) return false;
         }}
 
@@ -1227,6 +1924,11 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
         return (a.hiking_date_iso || "9999-99-99").localeCompare(b.hiking_date_iso || "9999-99-99");
       }});
 
+      currentFilteredMap = new Map();
+      for (const item of filtered) {{
+        currentFilteredMap.set(getArticleKey(item), item);
+      }}
+
       let filterSummary = "";
       if (selectedCategory === "전체" && selectedWeek === "this") {{
         filterSummary = ` (이번주 ${{THIS_WEEK.label}})`;
@@ -1237,41 +1939,23 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
       }}
       countEl.textContent = `총 ${{filtered.length}}건의 산행 공지${{filterSummary}}`;
 
+      if (viewMode === "calendar") {{
+        if (selectedDate) {{
+          const parts = selectedDate.split("-");
+          fullCalYear = Number(parts[0]);
+          fullCalMonth = Number(parts[1]) - 1;
+          fullCalSelectedDate = selectedDate;
+        }}
+        renderFullCalendar(filtered, todayIso);
+        return;
+      }}
+
       if (filtered.length === 0) {{
         listEl.innerHTML = `<div class="empty">조건에 맞는 산행 공지가 없습니다.</div>`;
         return;
       }}
 
-      listEl.innerHTML = filtered.map((item) => {{
-        const isNoDate = item.hiking_date === "일정 미표기";
-        const isGlobalNotice = Boolean(item.is_global_notice);
-        const globalBadge = isGlobalNotice
-          ? `<span class="badge badge-global">전체공지</span>`
-          : "";
-        // 전체 탭에서만 분류 배지 표시 (개별 분류 탭에서는 생략)
-        const categoryBadge = selectedCategory === "전체"
-          ? `<span class="badge badge-cat">[${{escapeHtml(item.category)}}]</span>`
-          : "";
-        // 머릿글은 구분이 필요한 암벽 게시판만 표시
-        const prefixBadge = (item.category === "암벽" && item.prefix)
-          ? `<span class="badge badge-prefix">[${{escapeHtml(item.prefix)}}]</span>`
-          : "";
-
-        const commentCount = Number.isFinite(item.comment_count) ? item.comment_count : 0;
-        const targetLink = getArticleLink(item.link);
-
-        return `
-          <a class="card${{isGlobalNotice ? " global-notice" : ""}}" href="${{escapeHtml(targetLink)}}" target="_blank" rel="noopener noreferrer">
-            <div class="date-badge ${{isNoDate ? "none" : ""}}">
-              ${{escapeHtml(item.hiking_date)}}
-            </div>
-            <div class="card-body">
-              <div class="card-title-row">${{globalBadge}}${{categoryBadge}}${{prefixBadge}}<span class="title-text">${{escapeHtml(item.title)}}</span><span class="comment-count">(${{commentCount}})</span></div>
-            </div>
-            <span class="author">${{escapeHtml(item.author)}}</span>
-          </a>
-        `;
-      }}).join("");
+      listEl.innerHTML = filtered.map((item) => renderCardHtml(item, todayIso)).join("");
     }}
 
     tabsEl.addEventListener("click", (e) => {{
@@ -1370,6 +2054,59 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
     }});
 
     searchEl.addEventListener("input", render);
+
+    viewListBtn.addEventListener("click", () => {{
+      viewMode = "list";
+      render();
+    }});
+
+    viewCalendarBtn.addEventListener("click", () => {{
+      viewMode = "calendar";
+      render();
+    }});
+
+    fullCalPrevBtn.addEventListener("click", () => {{
+      fullCalMonth -= 1;
+      if (fullCalMonth < 0) {{
+        fullCalMonth = 11;
+        fullCalYear -= 1;
+      }}
+      render();
+    }});
+
+    fullCalNextBtn.addEventListener("click", () => {{
+      fullCalMonth += 1;
+      if (fullCalMonth > 11) {{
+        fullCalMonth = 0;
+        fullCalYear += 1;
+      }}
+      render();
+    }});
+
+    fullCalTodayBtn.addEventListener("click", () => {{
+      const today = getKstTodayUtc();
+      fullCalYear = today.getUTCFullYear();
+      fullCalMonth = today.getUTCMonth();
+      fullCalSelectedDate = formatIsoDate(today);
+      selectedDate = "";
+      render();
+    }});
+
+    fullCalGridEl.addEventListener("click", (e) => {{
+      const target = e.target.closest("[data-date]");
+      if (!target) return;
+      fullCalSelectedDate = target.dataset.date;
+      render();
+    }});
+
+    document.addEventListener("click", (e) => {{
+      const icsBtn = e.target.closest(".ics-btn[data-ics-key]");
+      if (!icsBtn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const item = currentFilteredMap.get(icsBtn.dataset.icsKey);
+      if (item) downloadIcs(item);
+    }});
 
     loadFilters();
     render();

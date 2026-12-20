@@ -340,13 +340,47 @@
     .count-info {
       font-size: 0.875rem;
       color: var(--muted);
-      margin-bottom: 10px;
       padding-left: 4px;
+    }
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .view-toggle {
+      display: inline-flex;
+      background: #e5e7eb;
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: #4b5563;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .view-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     }
     .list {
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+    .list.hidden,
+    .calendar-view.hidden {
+      display: none;
     }
     .card {
       display: flex;
@@ -356,7 +390,6 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 16px;
-      text-decoration: none;
       color: inherit;
       transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
     }
@@ -364,6 +397,252 @@
       transform: translateY(-1px);
       border-color: var(--primary);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+    .card-main-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+    .card-actions {
+      flex-shrink: 0;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .meta-dday {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .meta-dday.soon {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .meta-dday.ongoing {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+    .meta-duration {
+      background: #ede9fe;
+      color: #6d28d9;
+    }
+    .meta-range {
+      background: #f3f4f6;
+      color: #4b5563;
+      font-weight: 600;
+    }
+    .meta-tag {
+      background: #f0f9ff;
+      color: #0369a1;
+      font-weight: 600;
+    }
+    .ics-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .ics-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .calendar-view {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .fullcal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .fullcal-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .fullcal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      min-width: 110px;
+      text-align: center;
+    }
+    .fullcal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+    .legend-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .cat-근교 { background: #dcfce7; color: #166534; }
+    .cat-원정 { background: #dbeafe; color: #1d4ed8; }
+    .cat-암벽 { background: #fee2e2; color: #b91c1c; }
+    .cat-대간 { background: #ede9fe; color: #6d28d9; }
+    .cat-야등 { background: #fef3c7; color: #92400e; }
+    .cat-번개 { background: #e0f2fe; color: #0369a1; }
+    .legend-dot.l-근교::before { background: #16a34a; }
+    .legend-dot.l-원정::before { background: #2563eb; }
+    .legend-dot.l-암벽::before { background: #dc2626; }
+    .legend-dot.l-대간::before { background: #7c3aed; }
+    .legend-dot.l-야등::before { background: #d97706; }
+    .legend-dot.l-번개::before { background: #0284c7; }
+    .fullcal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .fullcal-weekdays span:first-child { color: #dc2626; }
+    .fullcal-weekdays span:last-child { color: #2563eb; }
+    .fullcal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .fullcal-cell {
+      min-height: 92px;
+      border: 1px solid #f1f5f9;
+      border-radius: 10px;
+      padding: 5px;
+      background: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.12s ease, background 0.12s ease;
+      overflow: hidden;
+    }
+    .fullcal-cell:hover {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+    .fullcal-cell.empty-cell {
+      background: #f8fafc;
+      border-color: transparent;
+      cursor: default;
+    }
+    .fullcal-cell.is-today {
+      border: 2px solid var(--primary);
+      background: #f0fdf4;
+    }
+    .fullcal-cell.is-selected {
+      border: 2px solid var(--accent);
+      background: #fff7ed;
+    }
+    .fullcal-day-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #374151;
+      line-height: 1.2;
+      margin-bottom: 1px;
+    }
+    .fullcal-cell.is-sun .fullcal-day-num { color: #dc2626; }
+    .fullcal-cell.is-sat .fullcal-day-num { color: #2563eb; }
+    .fullcal-event {
+      display: block;
+      width: 100%;
+      border: none;
+      text-align: left;
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .fullcal-event.is-global {
+      background: #fef3c7;
+      color: #92400e;
+      border-left: 3px solid #f59e0b;
+    }
+    .fullcal-more {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 700;
+      padding-left: 3px;
+    }
+    .cal-detail-panel {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .cal-detail-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .cal-detail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cal-undated {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .cal-undated-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
     }
     .card.global-notice {
       background: #fffbeb;
@@ -502,21 +781,42 @@
       }
       .card {
         flex-wrap: wrap;
-        align-items: center;
+        align-items: flex-start;
         gap: 10px;
+      }
+      .card-main-link {
+        flex-wrap: wrap;
+        flex-basis: 100%;
+        gap: 8px;
       }
       .date-badge {
         min-width: auto;
         padding: 4px 10px;
       }
       .card-body {
-        order: 3;
         flex-basis: 100%;
       }
+      .card-actions {
+        width: 100%;
+        margin-left: 0;
+        justify-content: space-between;
+        padding-top: 6px;
+        border-top: 1px dashed #e5e7eb;
+      }
       .author {
-        order: 2;
         padding: 4px 10px;
         font-size: 0.8rem;
+      }
+      .fullcal-cell {
+        min-height: 68px;
+        padding: 3px;
+      }
+      .fullcal-event {
+        font-size: 0.62rem;
+        padding: 1px 3px;
+      }
+      .calendar-view {
+        padding: 10px;
       }
     }
   </style>
@@ -525,7 +825,11 @@
   <div class="container">
     <header>
       <h1>천지산악회 산행 공지</h1>
+<<<<<<< HEAD
       <div class="updated-at">마지막 업데이트: 2026-12-20 18:26:10</div>
+=======
+      <div class="updated-at">마지막 업데이트: 2026-12-20 18:35:55</div>
+>>>>>>> 686a9eb (feat: add calendar view, .ics download, and hike summary chips)
     </header>
 
     <section class="controls">
@@ -574,18 +878,53 @@
       </div>
     </section>
 
-    <div class="count-info" id="countInfo"></div>
+    <div class="list-toolbar">
+      <div class="count-info" id="countInfo"></div>
+      <div class="view-toggle" role="group" aria-label="보기 방식 전환">
+        <button type="button" class="view-btn active" id="viewListBtn" data-view="list">📋 리스트</button>
+        <button type="button" class="view-btn" id="viewCalendarBtn" data-view="calendar">📅 달력</button>
+      </div>
+    </div>
     <main class="list" id="articleList"></main>
+    <section class="calendar-view hidden" id="calendarView" aria-label="월간 산행 달력">
+      <div class="fullcal-header">
+        <div class="fullcal-nav">
+          <button type="button" class="cal-nav-btn" id="fullCalPrevBtn" aria-label="이전 달">◀</button>
+          <span class="fullcal-title" id="fullCalTitle"></span>
+          <button type="button" class="cal-nav-btn" id="fullCalNextBtn" aria-label="다음 달">▶</button>
+          <button type="button" class="cal-footer-btn" id="fullCalTodayBtn">이번 달</button>
+        </div>
+        <div class="fullcal-legend">
+          <span class="legend-dot l-근교">근교</span>
+          <span class="legend-dot l-원정">원정</span>
+          <span class="legend-dot l-암벽">암벽</span>
+          <span class="legend-dot l-대간">대간</span>
+          <span class="legend-dot l-야등">야등</span>
+          <span class="legend-dot l-번개">번개</span>
+        </div>
+      </div>
+      <div class="fullcal-weekdays">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="fullcal-grid" id="fullCalGrid"></div>
+      <div class="cal-detail-panel" id="calDetailPanel"></div>
+      <div class="cal-undated" id="calUndatedPanel"></div>
+    </section>
   </div>
 
   <script>
-    const ARTICLES = [{"category": "원정", "post_type": "일반", "is_global_notice": true, "prefix": "원정 산행", "title": "[1차정기산행]2027년 01월 23일 민주지산 - 2호차 신청받습니다.", "comment_count": 107, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229319?boardtype=L&menuid=208&referrerAllArticles=false", "author": "자주빛", "hiking_date": "1월 23일", "hiking_date_iso": "2027-01-23", "hiking_end_date_iso": "2027-01-23"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2026년 12월 18일(금)~20일(일) 코리아둘레길 중 남파랑길 고흥구간 73, 74 & 75코스 트레킹 갑니다~^^", "comment_count": 8, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229127?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "12월 18일", "hiking_date_iso": "2026-12-18", "hiking_end_date_iso": "2026-12-20"}, {"category": "근교", "post_type": "일반", "is_global_notice": false, "prefix": "근교 산행", "title": "12월 20일(일) 광청종주 산행공지", "comment_count": 26, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229391?boardtype=L&menuid=207&referrerAllArticles=false", "author": "하루", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20"}, {"category": "번개", "post_type": "일반", "is_global_notice": false, "prefix": "관람 번개", "title": "[261220일] 영번송년회 함께 하실분~~~", "comment_count": 11, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229392?boardtype=L&menuid=198&referrerAllArticles=false", "author": "산행바라기", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "26.12.20. 일. 화악산 갑니다.", "comment_count": 7, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229434?boardtype=L&menuid=208&referrerAllArticles=false", "author": "군자", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20"}, {"category": "번개", "post_type": "일반", "is_global_notice": false, "prefix": "운동 번개", "title": "2026.12.22(화) 남산런", "comment_count": 1, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229436?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 22일", "hiking_date_iso": "2026-12-22", "hiking_end_date_iso": "2026-12-22"}, {"category": "야등", "post_type": "일반", "is_global_notice": false, "prefix": "야등", "title": "2026년 12월 23일(수) 우면산 야간산행", "comment_count": 3, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229419?boardtype=L&menuid=211&referrerAllArticles=false", "author": "너와나", "hiking_date": "12월 23일", "hiking_date_iso": "2026-12-23", "hiking_end_date_iso": "2026-12-23"}, {"category": "야등", "post_type": "일반", "is_global_notice": false, "prefix": "야등", "title": "[2026년 12월 23일 수요일] 남산 야간산행 갑니다. 남산야 32", "comment_count": 2, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229449?boardtype=L&menuid=211&referrerAllArticles=false", "author": "꽃마리", "hiking_date": "12월 23일", "hiking_date_iso": "2026-12-23", "hiking_end_date_iso": "2026-12-23"}, {"category": "번개", "post_type": "일반", "is_global_notice": false, "prefix": "운동 번개", "title": "2026.12.25(금) 크리스마스런(서울숲~남산)", "comment_count": 7, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229344?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 25일", "hiking_date_iso": "2026-12-25", "hiking_end_date_iso": "2026-12-25"}, {"category": "근교", "post_type": "일반", "is_global_notice": false, "prefix": "근교 산행", "title": "2026년12월26일(토) 삼성산 산행", "comment_count": 14, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229396?boardtype=L&menuid=207&referrerAllArticles=false", "author": "뉴코난", "hiking_date": "12월 26일", "hiking_date_iso": "2026-12-26", "hiking_end_date_iso": "2026-12-26"}, {"category": "근교", "post_type": "일반", "is_global_notice": false, "prefix": "근교 산행", "title": "2026년 12월 27일(일) 경기옛길 중 경흥길 4코스 파발막길로 트레킹 갑니다~^^", "comment_count": 15, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229323?boardtype=L&menuid=207&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "12월 27일", "hiking_date_iso": "2026-12-27", "hiking_end_date_iso": "2026-12-27"}, {"category": "번개", "post_type": "일반", "is_global_notice": false, "prefix": "산책 번개", "title": "2026.12.31(목) 한 해를 보내며 한양도성길", "comment_count": 1, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229438?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 31일", "hiking_date_iso": "2026-12-31", "hiking_end_date_iso": "2026-12-31"}, {"category": "근교", "post_type": "일반", "is_global_notice": false, "prefix": "근교 산행", "title": "2027년 1월 1일(금) 신년산행으로 북한산갑니다...", "comment_count": 5, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229327?boardtype=L&menuid=207&referrerAllArticles=false", "author": "용아", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-01"}, {"category": "암벽", "post_type": "일반", "is_global_notice": false, "prefix": "자연 암벽", "title": "2027년1월1~2일 고창 선운산 할매바위 갑니다", "comment_count": 38, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229288?boardtype=L&menuid=209&referrerAllArticles=false", "author": "마운틴울프", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-02"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "27.01.01. 금. 2027년 신년 일출산행으로 북설악 갑니다.", "comment_count": 25, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229413?boardtype=L&menuid=208&referrerAllArticles=false", "author": "군자", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-01"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2027년 1월 3일(일) 경기옛길 중 경흥길 5코스 반월산성길 트레킹 + 포천 아트밸리 관광 갑니다~^^", "comment_count": 10, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229325?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "1월 3일", "hiking_date_iso": "2027-01-03", "hiking_end_date_iso": "2027-01-03"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2027년01월08일(금)~01월10일(일)제주 한라산(윗세오름,백록담)", "comment_count": 25, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229163?boardtype=L&menuid=208&referrerAllArticles=false", "author": "양락이", "hiking_date": "1월 8일", "hiking_date_iso": "2027-01-08", "hiking_end_date_iso": "2027-01-10"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "27년 01월 09일(토) 소백산 일출 산행 금요무박", "comment_count": 12, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229394?boardtype=L&menuid=208&referrerAllArticles=false", "author": "하루", "hiking_date": "1월 9일", "hiking_date_iso": "2027-01-09", "hiking_end_date_iso": "2027-01-09"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2027년 1월16일(토) 동서 트레일 [1탄] 아미와 함께 걸어요~~", "comment_count": 112, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229398?boardtype=L&menuid=208&referrerAllArticles=false", "author": "아미", "hiking_date": "1월 16일", "hiking_date_iso": "2027-01-16", "hiking_end_date_iso": "2027-01-16"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2027년 5월 1일(토) ~ 5월 9일(일) 악마의 극한여행 시리즈 13탄 네팔 마르디히말(마차푸차레 전망대) 로 트레킹 갑니다~^^", "comment_count": 19, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/227942?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "5월 1일", "hiking_date_iso": "2027-05-01", "hiking_end_date_iso": "2027-05-09"}];
+    const ARTICLES = [{"category": "원정", "post_type": "일반", "is_global_notice": true, "prefix": "원정 산행", "title": "[1차정기산행]2027년 01월 23일 민주지산 - 2호차 신청받습니다.", "comment_count": 107, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229319?boardtype=L&menuid=208&referrerAllArticles=false", "author": "자주빛", "hiking_date": "1월 23일", "hiking_date_iso": "2027-01-23", "hiking_end_date_iso": "2027-01-23", "duration_label": "당일", "summary_tags": ["정기산행", "버스·추가접수"]}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2026년 12월 18일(금)~20일(일) 코리아둘레길 중 남파랑길 고흥구간 73, 74 & 75코스 트레킹 갑니다~^^", "comment_count": 8, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229127?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "12월 18일", "hiking_date_iso": "2026-12-18", "hiking_end_date_iso": "2026-12-20", "duration_label": "2박 3일", "summary_tags": ["트레킹", "둘레길"]}, {"category": "근교", "post_type": "일반", "is_global_notice": false, "prefix": "근교 산행", "title": "12월 20일(일) 광청종주 산행공지", "comment_count": 26, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229391?boardtype=L&menuid=207&referrerAllArticles=false", "author": "하루", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20", "duration_label": "당일", "summary_tags": ["종주"]}, {"category": "번개", "post_type": "일반", "is_global_notice": false, "prefix": "관람 번개", "title": "[261220일] 영번송년회 함께 하실분~~~", "comment_count": 11, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229392?boardtype=L&menuid=198&referrerAllArticles=false", "author": "산행바라기", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20", "duration_label": "당일", "summary_tags": ["송년회"]}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "26.12.20. 일. 화악산 갑니다.", "comment_count": 7, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229434?boardtype=L&menuid=208&referrerAllArticles=false", "author": "군자", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20", "duration_label": "당일", "summary_tags": []}, {"category": "번개", "post_type": "일반", "is_global_notice": false, "prefix": "운동 번개", "title": "2026.12.22(화) 남산런", "comment_count": 1, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229436?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 22일", "hiking_date_iso": "2026-12-22", "hiking_end_date_iso": "2026-12-22", "duration_label": "당일", "summary_tags": ["러닝"]}, {"category": "야등", "post_type": "일반", "is_global_notice": false, "prefix": "야등", "title": "2026년 12월 23일(수) 우면산 야간산행", "comment_count": 3, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229419?boardtype=L&menuid=211&referrerAllArticles=false", "author": "너와나", "hiking_date": "12월 23일", "hiking_date_iso": "2026-12-23", "hiking_end_date_iso": "2026-12-23", "duration_label": "당일", "summary_tags": ["야간"]}, {"category": "야등", "post_type": "일반", "is_global_notice": false, "prefix": "야등", "title": "[2026년 12월 23일 수요일] 남산 야간산행 갑니다. 남산야 32", "comment_count": 2, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229449?boardtype=L&menuid=211&referrerAllArticles=false", "author": "꽃마리", "hiking_date": "12월 23일", "hiking_date_iso": "2026-12-23", "hiking_end_date_iso": "2026-12-23", "duration_label": "당일", "summary_tags": ["야간"]}, {"category": "번개", "post_type": "일반", "is_global_notice": false, "prefix": "운동 번개", "title": "2026.12.25(금) 크리스마스런(서울숲~남산)", "comment_count": 7, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229344?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 25일", "hiking_date_iso": "2026-12-25", "hiking_end_date_iso": "2026-12-25", "duration_label": "당일", "summary_tags": ["러닝"]}, {"category": "근교", "post_type": "일반", "is_global_notice": false, "prefix": "근교 산행", "title": "2026년12월26일(토) 삼성산 산행", "comment_count": 14, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229396?boardtype=L&menuid=207&referrerAllArticles=false", "author": "뉴코난", "hiking_date": "12월 26일", "hiking_date_iso": "2026-12-26", "hiking_end_date_iso": "2026-12-26", "duration_label": "당일", "summary_tags": []}, {"category": "근교", "post_type": "일반", "is_global_notice": false, "prefix": "근교 산행", "title": "2026년 12월 27일(일) 경기옛길 중 경흥길 4코스 파발막길로 트레킹 갑니다~^^", "comment_count": 15, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229323?boardtype=L&menuid=207&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "12월 27일", "hiking_date_iso": "2026-12-27", "hiking_end_date_iso": "2026-12-27", "duration_label": "당일", "summary_tags": ["트레킹", "둘레길"]}, {"category": "번개", "post_type": "일반", "is_global_notice": false, "prefix": "산책 번개", "title": "2026.12.31(목) 한 해를 보내며 한양도성길", "comment_count": 1, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229438?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 31일", "hiking_date_iso": "2026-12-31", "hiking_end_date_iso": "2026-12-31", "duration_label": "당일", "summary_tags": []}, {"category": "근교", "post_type": "일반", "is_global_notice": false, "prefix": "근교 산행", "title": "2027년 1월 1일(금) 신년산행으로 북한산갑니다...", "comment_count": 5, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229327?boardtype=L&menuid=207&referrerAllArticles=false", "author": "용아", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-01", "duration_label": "당일", "summary_tags": ["신년산행"]}, {"category": "암벽", "post_type": "일반", "is_global_notice": false, "prefix": "자연 암벽", "title": "2027년1월1~2일 고창 선운산 할매바위 갑니다", "comment_count": 38, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229288?boardtype=L&menuid=209&referrerAllArticles=false", "author": "마운틴울프", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-02", "duration_label": "1박 2일", "summary_tags": []}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "27.01.01. 금. 2027년 신년 일출산행으로 북설악 갑니다.", "comment_count": 25, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229413?boardtype=L&menuid=208&referrerAllArticles=false", "author": "군자", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-01", "duration_label": "당일", "summary_tags": ["신년산행", "일출"]}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2027년 1월 3일(일) 경기옛길 중 경흥길 5코스 반월산성길 트레킹 + 포천 아트밸리 관광 갑니다~^^", "comment_count": 10, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229325?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "1월 3일", "hiking_date_iso": "2027-01-03", "hiking_end_date_iso": "2027-01-03", "duration_label": "당일", "summary_tags": ["트레킹", "둘레길"]}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2027년01월08일(금)~01월10일(일)제주 한라산(윗세오름,백록담)", "comment_count": 25, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229163?boardtype=L&menuid=208&referrerAllArticles=false", "author": "양락이", "hiking_date": "1월 8일", "hiking_date_iso": "2027-01-08", "hiking_end_date_iso": "2027-01-10", "duration_label": "2박 3일", "summary_tags": []}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "27년 01월 09일(토) 소백산 일출 산행 금요무박", "comment_count": 12, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229394?boardtype=L&menuid=208&referrerAllArticles=false", "author": "하루", "hiking_date": "1월 9일", "hiking_date_iso": "2027-01-09", "hiking_end_date_iso": "2027-01-09", "duration_label": "당일", "summary_tags": ["일출", "무박"]}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2027년 1월16일(토) 동서 트레일 [1탄] 아미와 함께 걸어요~~", "comment_count": 112, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229398?boardtype=L&menuid=208&referrerAllArticles=false", "author": "아미", "hiking_date": "1월 16일", "hiking_date_iso": "2027-01-16", "hiking_end_date_iso": "2027-01-16", "duration_label": "당일", "summary_tags": ["둘레길"]}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2027년 5월 1일(토) ~ 5월 9일(일) 악마의 극한여행 시리즈 13탄 네팔 마르디히말(마차푸차레 전망대) 로 트레킹 갑니다~^^", "comment_count": 19, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/227942?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "5월 1일", "hiking_date_iso": "2027-05-01", "hiking_end_date_iso": "2027-05-09", "duration_label": "8박 9일", "summary_tags": ["트레킹", "해외"]}];
     const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     const FILTER_STORAGE_KEY = "cheonji_notice_filters_v1";
     const VALID_CATEGORIES = new Set(["전체", "근교", "원정", "암벽", "대간", "야등", "번개"]);
     let selectedCategory = "전체";
     let selectedWeek = ""; // "", "this", "next"
     let selectedDate = ""; // "YYYY-MM-DD" or ""
+    let viewMode = "list"; // "list" | "calendar"
+    let fullCalYear = 0;
+    let fullCalMonth = 0; // 0-indexed
+    let fullCalSelectedDate = "";
+    let currentFilteredMap = new Map();
 
     const tabsEl = document.getElementById("categoryTabs");
     const weekFilterBarEl = document.getElementById("weekFilterBar");
@@ -605,6 +944,16 @@
     const calClearBtn = document.getElementById("calClearBtn");
     const listEl = document.getElementById("articleList");
     const countEl = document.getElementById("countInfo");
+    const viewListBtn = document.getElementById("viewListBtn");
+    const viewCalendarBtn = document.getElementById("viewCalendarBtn");
+    const calendarViewEl = document.getElementById("calendarView");
+    const fullCalPrevBtn = document.getElementById("fullCalPrevBtn");
+    const fullCalNextBtn = document.getElementById("fullCalNextBtn");
+    const fullCalTodayBtn = document.getElementById("fullCalTodayBtn");
+    const fullCalTitleEl = document.getElementById("fullCalTitle");
+    const fullCalGridEl = document.getElementById("fullCalGrid");
+    const calDetailPanelEl = document.getElementById("calDetailPanel");
+    const calUndatedPanelEl = document.getElementById("calUndatedPanel");
 
     function escapeHtml(str) {
       return String(str)
@@ -647,6 +996,152 @@
     const INIT_TODAY = getKstTodayUtc();
     let calViewYear = INIT_TODAY.getUTCFullYear();
     let calViewMonth = INIT_TODAY.getUTCMonth(); // 0-indexed
+    fullCalYear = INIT_TODAY.getUTCFullYear();
+    fullCalMonth = INIT_TODAY.getUTCMonth();
+    fullCalSelectedDate = formatIsoDate(INIT_TODAY);
+
+    function parseIsoUtc(isoStr) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    function diffDaysIso(fromIso, toIso) {
+      return Math.round((parseIsoUtc(toIso) - parseIsoUtc(fromIso)) / 86400000);
+    }
+
+    function formatKoreanShortDate(isoStr) {
+      const parts = isoStr.split("-");
+      return `${Number(parts[1])}월 ${Number(parts[2])}일`;
+    }
+
+    function getArticleKey(item) {
+      return `${item.category}|${item.link}`;
+    }
+
+    function computeSummaryMeta(item, todayIso) {
+      const startIso = item.hiking_date_iso || "";
+      const endIso = item.hiking_end_date_iso || startIso;
+      let ddayLabel = "";
+      let ddayClass = "";
+      let durationLabel = item.duration_label || "";
+      let rangeLabel = "";
+
+      if (startIso) {
+        const startDiff = diffDaysIso(todayIso, startIso);
+        const endDiff = diffDaysIso(todayIso, endIso);
+        if (startDiff > 0) {
+          ddayLabel = `D-${startDiff}`;
+          if (startDiff <= 3) ddayClass = "soon";
+        } else if (startDiff === 0 && endDiff === 0) {
+          ddayLabel = "오늘";
+          ddayClass = "ongoing";
+        } else if (startDiff <= 0 && endDiff >= 0) {
+          ddayLabel = "진행중";
+          ddayClass = "ongoing";
+        }
+
+        const days = diffDaysIso(startIso, endIso) + 1;
+        if (!durationLabel && days >= 2) {
+          durationLabel = `${days - 1}박 ${days}일`;
+        }
+        if (endIso && endIso > startIso) {
+          rangeLabel = `${formatKoreanShortDate(startIso)} ~ ${formatKoreanShortDate(endIso)}`;
+        }
+      }
+
+      let tags = Array.isArray(item.summary_tags) ? item.summary_tags : [];
+      if (tags.length === 0 && item.title) {
+        const fallbackRules = [
+          ["정기산행", /정기\s*산행/i],
+          ["신년산행", /신년\s*(?:일출)?\s*산행/i],
+          ["일출", /일출/i],
+          ["무박", /무박/i],
+          ["종주", /종주/i],
+          ["트레킹", /트레킹|트래킹/i],
+          ["둘레길", /둘레길|옛길|트레일/i],
+          ["해외", /네팔|히말|마르디|일본|대만|해외/i],
+          ["야간", /야간|야등/i],
+          ["러닝", /런|러닝/i],
+          ["송년회", /송년회|신년회/i],
+          ["버스·추가접수", /호차/i],
+        ];
+        const found = [];
+        for (const [label, re] of fallbackRules) {
+          if (re.test(item.title)) found.push(label);
+          if (found.length >= 4) break;
+        }
+        tags = found;
+      }
+
+      return { ddayLabel, ddayClass, durationLabel, rangeLabel, tags };
+    }
+
+    function escapeIcsText(str) {
+      return String(str || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/\n/g, "\\n")
+        .replace(/,/g, "\\,")
+        .replace(/;/g, "\\;");
+    }
+
+    function toIcsDate(isoStr) {
+      return isoStr.replace(/-/g, "");
+    }
+
+    function addDaysIso(isoStr, days) {
+      const d = parseIsoUtc(isoStr);
+      d.setUTCDate(d.getUTCDate() + days);
+      return formatIsoDate(d);
+    }
+
+    function downloadIcs(item) {
+      const startIso = item.hiking_date_iso || "";
+      if (!startIso) return;
+      const endIso = item.hiking_end_date_iso || startIso;
+      const endExclusiveIso = addDaysIso(endIso, 1);
+      const idMatch = String(item.link || "").match(/\/articles\/(\d+)/);
+      const uid = `${idMatch ? idMatch[1] : Date.now()}-${startIso}@cheonji.solo2040`;
+      const now = new Date();
+      const dtStamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const meta = computeSummaryMeta(item, formatIsoDate(getKstTodayUtc()));
+      const descParts = [
+        `유형: ${item.category}`,
+        `공지자: ${item.author}`,
+      ];
+      if (meta.durationLabel) descParts.push(`일정: ${meta.durationLabel}`);
+      if (meta.tags.length > 0) descParts.push(`키워드: ${meta.tags.map((t) => "#" + t).join(" ")}`);
+      descParts.push(`원문: ${getArticleLink(item.link)}`);
+
+      const summary = `[천지/${item.category}] ${item.title}`;
+      const icsLines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Cheonji Hiking Club//Notice Dashboard//KO",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        `UID:${uid}`,
+        `DTSTAMP:${dtStamp}`,
+        `DTSTART;VALUE=DATE:${toIcsDate(startIso)}`,
+        `DTEND;VALUE=DATE:${toIcsDate(endExclusiveIso)}`,
+        `SUMMARY:${escapeIcsText(summary)}`,
+        `DESCRIPTION:${escapeIcsText(descParts.join("\n"))}`,
+        `URL:${getArticleLink(item.link)}`,
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ];
+
+      const blob = new Blob([icsLines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeTitle = String(item.title || "산행").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 30);
+      a.href = url;
+      a.download = `${startIso}_${safeTitle}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
 
     function getKstWeekRange(weekOffset) {
       const todayUtc = getKstTodayUtc();
@@ -784,6 +1279,7 @@
           week: selectedWeek,
           date: selectedDate,
           query: searchEl.value,
+          viewMode,
         }));
       } catch (err) {}
     }
@@ -813,11 +1309,161 @@
         if (typeof saved.query === "string") {
           searchEl.value = saved.query;
         }
+        if (saved.viewMode === "list" || saved.viewMode === "calendar") {
+          viewMode = saved.viewMode;
+        }
 
         document.querySelectorAll(".tab-btn").forEach((b) => {
           b.classList.toggle("active", b.dataset.cat === selectedCategory);
         });
       } catch (err) {}
+    }
+
+    function renderCardHtml(item, todayIso) {
+      const isNoDate = item.hiking_date === "일정 미표기";
+      const isGlobalNotice = Boolean(item.is_global_notice);
+      const globalBadge = isGlobalNotice
+        ? `<span class="badge badge-global">전체공지</span>`
+        : "";
+      const categoryBadge = selectedCategory === "전체"
+        ? `<span class="badge badge-cat">[${escapeHtml(item.category)}]</span>`
+        : "";
+      const prefixBadge = (item.category === "암벽" && item.prefix)
+        ? `<span class="badge badge-prefix">[${escapeHtml(item.prefix)}]</span>`
+        : "";
+
+      const commentCount = Number.isFinite(item.comment_count) ? item.comment_count : 0;
+      const targetLink = getArticleLink(item.link);
+      const meta = computeSummaryMeta(item, todayIso);
+      const metaChips = [];
+      if (meta.ddayLabel) {
+        metaChips.push(`<span class="meta-chip meta-dday ${meta.ddayClass}">${escapeHtml(meta.ddayLabel)}</span>`);
+      }
+      if (meta.durationLabel && meta.durationLabel !== "당일") {
+        metaChips.push(`<span class="meta-chip meta-duration">${escapeHtml(meta.durationLabel)}</span>`);
+      }
+      if (meta.rangeLabel) {
+        metaChips.push(`<span class="meta-chip meta-range">${escapeHtml(meta.rangeLabel)}</span>`);
+      }
+      for (const tag of meta.tags) {
+        metaChips.push(`<span class="meta-chip meta-tag">#${escapeHtml(tag)}</span>`);
+      }
+      const metaRowHtml = metaChips.length > 0
+        ? `<div class="card-meta-row">${metaChips.join("")}</div>`
+        : "";
+
+      const articleKey = getArticleKey(item);
+      const icsBtnHtml = item.hiking_date_iso
+        ? `<button type="button" class="ics-btn" data-ics-key="${escapeHtml(articleKey)}" title="구글/아이폰 캘린더에 추가(.ics)">📅 캘린더</button>`
+        : "";
+
+      return `
+        <div class="card${isGlobalNotice ? " global-notice" : ""}">
+          <a class="card-main-link" href="${escapeHtml(targetLink)}" target="_blank" rel="noopener noreferrer">
+            <div class="date-badge ${isNoDate ? "none" : ""}">
+              ${escapeHtml(item.hiking_date)}
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">${globalBadge}${categoryBadge}${prefixBadge}<span class="title-text">${escapeHtml(item.title)}</span><span class="comment-count">(${commentCount})</span></div>
+              ${metaRowHtml}
+            </div>
+          </a>
+          <div class="card-actions">
+            <span class="author">${escapeHtml(item.author)}</span>
+            ${icsBtnHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalDetail(filtered, todayIso) {
+      if (!fullCalSelectedDate) {
+        calDetailPanelEl.innerHTML = `<div class="cal-detail-title">날짜를 선택하면 해당 일자의 산행 공지를 볼 수 있습니다.</div>`;
+        return;
+      }
+      const dayItems = filtered.filter((item) => {
+        const s = item.hiking_date_iso || "";
+        const e = item.hiking_end_date_iso || s;
+        return s && s <= fullCalSelectedDate && fullCalSelectedDate <= e;
+      });
+      const label = formatKoreanShortDate(fullCalSelectedDate);
+      if (dayItems.length === 0) {
+        calDetailPanelEl.innerHTML = `<div class="cal-detail-title">${label} (${fullCalSelectedDate}) — 예정된 산행 공지가 없습니다.</div>`;
+        return;
+      }
+      calDetailPanelEl.innerHTML = `
+        <div class="cal-detail-title">${label} 산행 공지 (${dayItems.length}건)</div>
+        <div class="cal-detail-list">${dayItems.map((item) => renderCardHtml(item, todayIso)).join("")}</div>
+      `;
+    }
+
+    function renderFullCalendar(filtered, todayIso) {
+      fullCalTitleEl.textContent = `${fullCalYear}년 ${fullCalMonth + 1}월`;
+      const firstDay = new Date(Date.UTC(fullCalYear, fullCalMonth, 1));
+      const startDow = firstDay.getUTCDay();
+      const daysInMonth = new Date(Date.UTC(fullCalYear, fullCalMonth + 1, 0)).getUTCDate();
+
+      let html = "";
+      for (let i = 0; i < startDow; i++) {
+        html += `<div class="fullcal-cell empty-cell" aria-hidden="true"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${fullCalYear}-${String(fullCalMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const dow = (startDow + day - 1) % 7;
+        const dayItems = filtered.filter((item) => {
+          const s = item.hiking_date_iso || "";
+          const e = item.hiking_end_date_iso || s;
+          return s && s <= iso && iso <= e;
+        });
+
+        const classes = ["fullcal-cell"];
+        if (dow === 0) classes.push("is-sun");
+        if (dow === 6) classes.push("is-sat");
+        if (iso === todayIso) classes.push("is-today");
+        if (iso === fullCalSelectedDate) classes.push("is-selected");
+
+        const maxVisible = 3;
+        const eventsHtml = dayItems.slice(0, maxVisible).map((item) => {
+          const evClass = item.is_global_notice
+            ? "fullcal-event is-global"
+            : `fullcal-event cat-${escapeHtml(item.category)}`;
+          const shortTitle = `[${item.category}] ${item.title}`;
+          return `<button type="button" class="${evClass}" data-date="${iso}" title="${escapeHtml(shortTitle)}">${escapeHtml(item.title)}</button>`;
+        }).join("");
+
+        const moreHtml = dayItems.length > maxVisible
+          ? `<div class="fullcal-more">+${dayItems.length - maxVisible}건</div>`
+          : "";
+
+        html += `
+          <div class="${classes.join(" ")}" data-date="${iso}">
+            <div class="fullcal-day-num">${day}</div>
+            ${eventsHtml}
+            ${moreHtml}
+          </div>
+        `;
+      }
+
+      fullCalGridEl.innerHTML = html;
+      renderCalDetail(filtered, todayIso);
+
+      const undatedItems = filtered.filter((item) => !item.hiking_date_iso);
+      if (undatedItems.length > 0) {
+        calUndatedPanelEl.innerHTML = `
+          <div class="cal-undated-title">일정 미표기 공지 (${undatedItems.length}건)</div>
+          <div class="cal-detail-list">${undatedItems.map((item) => renderCardHtml(item, todayIso)).join("")}</div>
+        `;
+      } else {
+        calUndatedPanelEl.innerHTML = "";
+      }
+    }
+
+    function updateViewToggleUI() {
+      viewListBtn.classList.toggle("active", viewMode === "list");
+      viewCalendarBtn.classList.toggle("active", viewMode === "calendar");
+      listEl.classList.toggle("hidden", viewMode !== "list");
+      calendarViewEl.classList.toggle("hidden", viewMode !== "calendar");
     }
 
     function render() {
@@ -827,6 +1473,7 @@
 
       updateDatePickerUI();
       updateWeekButtonsUI();
+      updateViewToggleUI();
       if (calendarPopoverEl.classList.contains("open")) {
         renderCalendar();
       }
@@ -849,7 +1496,8 @@
         }
 
         if (query) {
-          const target = `${item.title} ${item.hiking_date} ${item.hiking_date_iso || ""} ${item.prefix} ${item.author}`.toLowerCase();
+          const meta = computeSummaryMeta(item, todayIso);
+          const target = `${item.title} ${item.hiking_date} ${item.hiking_date_iso || ""} ${item.prefix} ${item.author} ${meta.tags.join(" ")}`.toLowerCase();
           if (!target.includes(query)) return false;
         }
 
@@ -863,6 +1511,11 @@
         return (a.hiking_date_iso || "9999-99-99").localeCompare(b.hiking_date_iso || "9999-99-99");
       });
 
+      currentFilteredMap = new Map();
+      for (const item of filtered) {
+        currentFilteredMap.set(getArticleKey(item), item);
+      }
+
       let filterSummary = "";
       if (selectedCategory === "전체" && selectedWeek === "this") {
         filterSummary = ` (이번주 ${THIS_WEEK.label})`;
@@ -873,41 +1526,23 @@
       }
       countEl.textContent = `총 ${filtered.length}건의 산행 공지${filterSummary}`;
 
+      if (viewMode === "calendar") {
+        if (selectedDate) {
+          const parts = selectedDate.split("-");
+          fullCalYear = Number(parts[0]);
+          fullCalMonth = Number(parts[1]) - 1;
+          fullCalSelectedDate = selectedDate;
+        }
+        renderFullCalendar(filtered, todayIso);
+        return;
+      }
+
       if (filtered.length === 0) {
         listEl.innerHTML = `<div class="empty">조건에 맞는 산행 공지가 없습니다.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map((item) => {
-        const isNoDate = item.hiking_date === "일정 미표기";
-        const isGlobalNotice = Boolean(item.is_global_notice);
-        const globalBadge = isGlobalNotice
-          ? `<span class="badge badge-global">전체공지</span>`
-          : "";
-        // 전체 탭에서만 분류 배지 표시 (개별 분류 탭에서는 생략)
-        const categoryBadge = selectedCategory === "전체"
-          ? `<span class="badge badge-cat">[${escapeHtml(item.category)}]</span>`
-          : "";
-        // 머릿글은 구분이 필요한 암벽 게시판만 표시
-        const prefixBadge = (item.category === "암벽" && item.prefix)
-          ? `<span class="badge badge-prefix">[${escapeHtml(item.prefix)}]</span>`
-          : "";
-
-        const commentCount = Number.isFinite(item.comment_count) ? item.comment_count : 0;
-        const targetLink = getArticleLink(item.link);
-
-        return `
-          <a class="card${isGlobalNotice ? " global-notice" : ""}" href="${escapeHtml(targetLink)}" target="_blank" rel="noopener noreferrer">
-            <div class="date-badge ${isNoDate ? "none" : ""}">
-              ${escapeHtml(item.hiking_date)}
-            </div>
-            <div class="card-body">
-              <div class="card-title-row">${globalBadge}${categoryBadge}${prefixBadge}<span class="title-text">${escapeHtml(item.title)}</span><span class="comment-count">(${commentCount})</span></div>
-            </div>
-            <span class="author">${escapeHtml(item.author)}</span>
-          </a>
-        `;
-      }).join("");
+      listEl.innerHTML = filtered.map((item) => renderCardHtml(item, todayIso)).join("");
     }
 
     tabsEl.addEventListener("click", (e) => {
@@ -1006,6 +1641,59 @@
     });
 
     searchEl.addEventListener("input", render);
+
+    viewListBtn.addEventListener("click", () => {
+      viewMode = "list";
+      render();
+    });
+
+    viewCalendarBtn.addEventListener("click", () => {
+      viewMode = "calendar";
+      render();
+    });
+
+    fullCalPrevBtn.addEventListener("click", () => {
+      fullCalMonth -= 1;
+      if (fullCalMonth < 0) {
+        fullCalMonth = 11;
+        fullCalYear -= 1;
+      }
+      render();
+    });
+
+    fullCalNextBtn.addEventListener("click", () => {
+      fullCalMonth += 1;
+      if (fullCalMonth > 11) {
+        fullCalMonth = 0;
+        fullCalYear += 1;
+      }
+      render();
+    });
+
+    fullCalTodayBtn.addEventListener("click", () => {
+      const today = getKstTodayUtc();
+      fullCalYear = today.getUTCFullYear();
+      fullCalMonth = today.getUTCMonth();
+      fullCalSelectedDate = formatIsoDate(today);
+      selectedDate = "";
+      render();
+    });
+
+    fullCalGridEl.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-date]");
+      if (!target) return;
+      fullCalSelectedDate = target.dataset.date;
+      render();
+    });
+
+    document.addEventListener("click", (e) => {
+      const icsBtn = e.target.closest(".ics-btn[data-ics-key]");
+      if (!icsBtn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const item = currentFilteredMap.get(icsBtn.dataset.icsKey);
+      if (item) downloadIcs(item);
+    });
 
     loadFilters();
     render();
