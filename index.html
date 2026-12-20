@@ -365,6 +365,23 @@
       border-color: var(--primary);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
     }
+    .card.global-notice {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      border-left: 5px solid #f59e0b;
+    }
+    .card.global-notice:hover {
+      background: #fef3c7;
+      border-color: #d97706;
+    }
+    .card.global-notice .date-badge {
+      background: #fde68a;
+      color: #92400e;
+    }
+    .card.global-notice .date-badge.none {
+      background: #fef3c7;
+      color: #92400e;
+    }
     .date-badge {
       flex-shrink: 0;
       min-width: 84px;
@@ -406,6 +423,10 @@
     .badge-notice {
       background: var(--accent-light);
       color: var(--accent);
+    }
+    .badge-global {
+      background: #f59e0b;
+      color: #ffffff;
     }
     .badge-prefix {
       background: #f3f4f6;
@@ -504,7 +525,7 @@
   <div class="container">
     <header>
       <h1>천지산악회 산행 공지</h1>
-      <div class="updated-at">마지막 업데이트: 2026-12-20 17:32:18</div>
+      <div class="updated-at">마지막 업데이트: 2026-12-20 18:04:01</div>
     </header>
 
     <section class="controls">
@@ -558,7 +579,7 @@
   </div>
 
   <script>
-    const ARTICLES = [{"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "2026년 12월 18일(금)~20일(일) 코리아둘레길 중 남파랑길 고흥구간 73, 74 & 75코스 트레킹 갑니다~^^", "comment_count": 8, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229127?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "12월 18일", "hiking_date_iso": "2026-12-18", "hiking_end_date_iso": "2026-12-20"}, {"category": "근교", "post_type": "일반", "prefix": "근교 산행", "title": "12월 20일(일) 광청종주 산행공지", "comment_count": 26, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229391?boardtype=L&menuid=207&referrerAllArticles=false", "author": "하루", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20"}, {"category": "번개", "post_type": "일반", "prefix": "관람 번개", "title": "[261220일] 영번송년회 함께 하실분~~~", "comment_count": 11, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229392?boardtype=L&menuid=198&referrerAllArticles=false", "author": "산행바라기", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "26.12.20. 일. 화악산 갑니다.", "comment_count": 7, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229434?boardtype=L&menuid=208&referrerAllArticles=false", "author": "군자", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20"}, {"category": "번개", "post_type": "일반", "prefix": "운동 번개", "title": "2026.12.22(화) 남산런", "comment_count": 1, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229436?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 22일", "hiking_date_iso": "2026-12-22", "hiking_end_date_iso": "2026-12-22"}, {"category": "야등", "post_type": "일반", "prefix": "야등", "title": "2026년 12월 23일(수) 우면산 야간산행", "comment_count": 3, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229419?boardtype=L&menuid=211&referrerAllArticles=false", "author": "너와나", "hiking_date": "12월 23일", "hiking_date_iso": "2026-12-23", "hiking_end_date_iso": "2026-12-23"}, {"category": "야등", "post_type": "일반", "prefix": "야등", "title": "[2026년 12월 23일 수요일] 남산 야간산행 갑니다. 남산야 32", "comment_count": 2, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229449?boardtype=L&menuid=211&referrerAllArticles=false", "author": "꽃마리", "hiking_date": "12월 23일", "hiking_date_iso": "2026-12-23", "hiking_end_date_iso": "2026-12-23"}, {"category": "번개", "post_type": "일반", "prefix": "운동 번개", "title": "2026.12.25(금) 크리스마스런(서울숲~남산)", "comment_count": 7, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229344?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 25일", "hiking_date_iso": "2026-12-25", "hiking_end_date_iso": "2026-12-25"}, {"category": "근교", "post_type": "일반", "prefix": "근교 산행", "title": "2026년12월26일(토) 삼성산 산행", "comment_count": 14, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229396?boardtype=L&menuid=207&referrerAllArticles=false", "author": "뉴코난", "hiking_date": "12월 26일", "hiking_date_iso": "2026-12-26", "hiking_end_date_iso": "2026-12-26"}, {"category": "근교", "post_type": "일반", "prefix": "근교 산행", "title": "2026년 12월 27일(일) 경기옛길 중 경흥길 4코스 파발막길로 트레킹 갑니다~^^", "comment_count": 15, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229323?boardtype=L&menuid=207&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "12월 27일", "hiking_date_iso": "2026-12-27", "hiking_end_date_iso": "2026-12-27"}, {"category": "번개", "post_type": "일반", "prefix": "산책 번개", "title": "2026.12.31(목) 한 해를 보내며 한양도성길", "comment_count": 1, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229438?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 31일", "hiking_date_iso": "2026-12-31", "hiking_end_date_iso": "2026-12-31"}, {"category": "근교", "post_type": "일반", "prefix": "근교 산행", "title": "2027년 1월 1일(금) 신년산행으로 북한산갑니다...", "comment_count": 5, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229327?boardtype=L&menuid=207&referrerAllArticles=false", "author": "용아", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-01"}, {"category": "암벽", "post_type": "일반", "prefix": "자연 암벽", "title": "2027년1월1~2일 고창 선운산 할매바위 갑니다", "comment_count": 38, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229288?boardtype=L&menuid=209&referrerAllArticles=false", "author": "마운틴울프", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-02"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "27.01.01. 금. 2027년 신년 일출산행으로 북설악 갑니다.", "comment_count": 25, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229413?boardtype=L&menuid=208&referrerAllArticles=false", "author": "군자", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-01"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "2027년 1월 3일(일) 경기옛길 중 경흥길 5코스 반월산성길 트레킹 + 포천 아트밸리 관광 갑니다~^^", "comment_count": 10, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229325?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "1월 3일", "hiking_date_iso": "2027-01-03", "hiking_end_date_iso": "2027-01-03"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "2027년01월08일(금)~01월10일(일)제주 한라산(윗세오름,백록담)", "comment_count": 25, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229163?boardtype=L&menuid=208&referrerAllArticles=false", "author": "양락이", "hiking_date": "1월 8일", "hiking_date_iso": "2027-01-08", "hiking_end_date_iso": "2027-01-10"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "27년 01월 09일(토) 소백산 일출 산행 금요무박", "comment_count": 12, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229394?boardtype=L&menuid=208&referrerAllArticles=false", "author": "하루", "hiking_date": "1월 9일", "hiking_date_iso": "2027-01-09", "hiking_end_date_iso": "2027-01-09"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "2027년 1월16일(토) 동서 트레일 [1탄] 아미와 함께 걸어요~~", "comment_count": 112, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229398?boardtype=L&menuid=208&referrerAllArticles=false", "author": "아미", "hiking_date": "1월 16일", "hiking_date_iso": "2027-01-16", "hiking_end_date_iso": "2027-01-16"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "[1차정기산행]2027년 01월 23일 민주지산 - 2호차 신청받습니다.", "comment_count": 106, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229319?boardtype=L&menuid=208&referrerAllArticles=false", "author": "자주빛", "hiking_date": "1월 23일", "hiking_date_iso": "2027-01-23", "hiking_end_date_iso": "2027-01-23"}, {"category": "원정", "post_type": "일반", "prefix": "원정 산행", "title": "2027년 5월 1일(토) ~ 5월 9일(일) 악마의 극한여행 시리즈 13탄 네팔 마르디히말(마차푸차레 전망대) 로 트레킹 갑니다~^^", "comment_count": 19, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/227942?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "5월 1일", "hiking_date_iso": "2027-05-01", "hiking_end_date_iso": "2027-05-09"}];
+    const ARTICLES = [{"category": "원정", "post_type": "일반", "is_global_notice": true, "prefix": "원정 산행", "title": "[1차정기산행]2027년 01월 23일 민주지산 - 2호차 신청받습니다.", "comment_count": 107, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229319?boardtype=L&menuid=208&referrerAllArticles=false", "author": "자주빛", "hiking_date": "1월 23일", "hiking_date_iso": "2027-01-23", "hiking_end_date_iso": "2027-01-23"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2026년 12월 18일(금)~20일(일) 코리아둘레길 중 남파랑길 고흥구간 73, 74 & 75코스 트레킹 갑니다~^^", "comment_count": 8, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229127?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "12월 18일", "hiking_date_iso": "2026-12-18", "hiking_end_date_iso": "2026-12-20"}, {"category": "근교", "post_type": "일반", "is_global_notice": false, "prefix": "근교 산행", "title": "12월 20일(일) 광청종주 산행공지", "comment_count": 26, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229391?boardtype=L&menuid=207&referrerAllArticles=false", "author": "하루", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20"}, {"category": "번개", "post_type": "일반", "is_global_notice": false, "prefix": "관람 번개", "title": "[261220일] 영번송년회 함께 하실분~~~", "comment_count": 11, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229392?boardtype=L&menuid=198&referrerAllArticles=false", "author": "산행바라기", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "26.12.20. 일. 화악산 갑니다.", "comment_count": 7, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229434?boardtype=L&menuid=208&referrerAllArticles=false", "author": "군자", "hiking_date": "12월 20일", "hiking_date_iso": "2026-12-20", "hiking_end_date_iso": "2026-12-20"}, {"category": "번개", "post_type": "일반", "is_global_notice": false, "prefix": "운동 번개", "title": "2026.12.22(화) 남산런", "comment_count": 1, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229436?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 22일", "hiking_date_iso": "2026-12-22", "hiking_end_date_iso": "2026-12-22"}, {"category": "야등", "post_type": "일반", "is_global_notice": false, "prefix": "야등", "title": "2026년 12월 23일(수) 우면산 야간산행", "comment_count": 3, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229419?boardtype=L&menuid=211&referrerAllArticles=false", "author": "너와나", "hiking_date": "12월 23일", "hiking_date_iso": "2026-12-23", "hiking_end_date_iso": "2026-12-23"}, {"category": "야등", "post_type": "일반", "is_global_notice": false, "prefix": "야등", "title": "[2026년 12월 23일 수요일] 남산 야간산행 갑니다. 남산야 32", "comment_count": 2, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229449?boardtype=L&menuid=211&referrerAllArticles=false", "author": "꽃마리", "hiking_date": "12월 23일", "hiking_date_iso": "2026-12-23", "hiking_end_date_iso": "2026-12-23"}, {"category": "번개", "post_type": "일반", "is_global_notice": false, "prefix": "운동 번개", "title": "2026.12.25(금) 크리스마스런(서울숲~남산)", "comment_count": 7, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229344?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 25일", "hiking_date_iso": "2026-12-25", "hiking_end_date_iso": "2026-12-25"}, {"category": "근교", "post_type": "일반", "is_global_notice": false, "prefix": "근교 산행", "title": "2026년12월26일(토) 삼성산 산행", "comment_count": 14, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229396?boardtype=L&menuid=207&referrerAllArticles=false", "author": "뉴코난", "hiking_date": "12월 26일", "hiking_date_iso": "2026-12-26", "hiking_end_date_iso": "2026-12-26"}, {"category": "근교", "post_type": "일반", "is_global_notice": false, "prefix": "근교 산행", "title": "2026년 12월 27일(일) 경기옛길 중 경흥길 4코스 파발막길로 트레킹 갑니다~^^", "comment_count": 15, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229323?boardtype=L&menuid=207&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "12월 27일", "hiking_date_iso": "2026-12-27", "hiking_end_date_iso": "2026-12-27"}, {"category": "번개", "post_type": "일반", "is_global_notice": false, "prefix": "산책 번개", "title": "2026.12.31(목) 한 해를 보내며 한양도성길", "comment_count": 1, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229438?boardtype=L&menuid=198&referrerAllArticles=false", "author": "공명", "hiking_date": "12월 31일", "hiking_date_iso": "2026-12-31", "hiking_end_date_iso": "2026-12-31"}, {"category": "근교", "post_type": "일반", "is_global_notice": false, "prefix": "근교 산행", "title": "2027년 1월 1일(금) 신년산행으로 북한산갑니다...", "comment_count": 5, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229327?boardtype=L&menuid=207&referrerAllArticles=false", "author": "용아", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-01"}, {"category": "암벽", "post_type": "일반", "is_global_notice": false, "prefix": "자연 암벽", "title": "2027년1월1~2일 고창 선운산 할매바위 갑니다", "comment_count": 38, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229288?boardtype=L&menuid=209&referrerAllArticles=false", "author": "마운틴울프", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-02"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "27.01.01. 금. 2027년 신년 일출산행으로 북설악 갑니다.", "comment_count": 25, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229413?boardtype=L&menuid=208&referrerAllArticles=false", "author": "군자", "hiking_date": "1월 1일", "hiking_date_iso": "2027-01-01", "hiking_end_date_iso": "2027-01-01"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2027년 1월 3일(일) 경기옛길 중 경흥길 5코스 반월산성길 트레킹 + 포천 아트밸리 관광 갑니다~^^", "comment_count": 10, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229325?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "1월 3일", "hiking_date_iso": "2027-01-03", "hiking_end_date_iso": "2027-01-03"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2027년01월08일(금)~01월10일(일)제주 한라산(윗세오름,백록담)", "comment_count": 25, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229163?boardtype=L&menuid=208&referrerAllArticles=false", "author": "양락이", "hiking_date": "1월 8일", "hiking_date_iso": "2027-01-08", "hiking_end_date_iso": "2027-01-10"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "27년 01월 09일(토) 소백산 일출 산행 금요무박", "comment_count": 12, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229394?boardtype=L&menuid=208&referrerAllArticles=false", "author": "하루", "hiking_date": "1월 9일", "hiking_date_iso": "2027-01-09", "hiking_end_date_iso": "2027-01-09"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2027년 1월16일(토) 동서 트레일 [1탄] 아미와 함께 걸어요~~", "comment_count": 112, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/229398?boardtype=L&menuid=208&referrerAllArticles=false", "author": "아미", "hiking_date": "1월 16일", "hiking_date_iso": "2027-01-16", "hiking_end_date_iso": "2027-01-16"}, {"category": "원정", "post_type": "일반", "is_global_notice": false, "prefix": "원정 산행", "title": "2027년 5월 1일(토) ~ 5월 9일(일) 악마의 극한여행 시리즈 13탄 네팔 마르디히말(마차푸차레 전망대) 로 트레킹 갑니다~^^", "comment_count": 19, "link": "https://cafe.naver.com/f-e/cafes/10230030/articles/227942?boardtype=L&menuid=208&referrerAllArticles=false", "author": "악마엔젤", "hiking_date": "5월 1일", "hiking_date_iso": "2027-05-01", "hiking_end_date_iso": "2027-05-09"}];
     const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     const FILTER_STORAGE_KEY = "cheonji_notice_filters_v1";
     const VALID_CATEGORIES = new Set(["전체", "근교", "원정", "암벽", "대간", "야등", "번개"]);
@@ -835,10 +856,12 @@
         return true;
       });
 
-      // 전체적으로 산행 날짜순(가장 가까운 일자가 위로) 정렬
-      filtered = [...filtered].sort((a, b) =>
-        (a.hiking_date_iso || "9999-99-99").localeCompare(b.hiking_date_iso || "9999-99-99")
-      );
+      // 전체공지 산행을 최상단에 고정하고, 나머지는 산행 날짜순(가장 가까운 일자가 위로) 정렬
+      filtered = [...filtered].sort((a, b) => {
+        const globalDiff = (b.is_global_notice ? 1 : 0) - (a.is_global_notice ? 1 : 0);
+        if (globalDiff !== 0) return globalDiff;
+        return (a.hiking_date_iso || "9999-99-99").localeCompare(b.hiking_date_iso || "9999-99-99");
+      });
 
       let filterSummary = "";
       if (selectedCategory === "전체" && selectedWeek === "this") {
@@ -857,6 +880,10 @@
 
       listEl.innerHTML = filtered.map((item) => {
         const isNoDate = item.hiking_date === "일정 미표기";
+        const isGlobalNotice = Boolean(item.is_global_notice);
+        const globalBadge = isGlobalNotice
+          ? `<span class="badge badge-global">전체공지</span>`
+          : "";
         // 전체 탭에서만 분류 배지 표시 (개별 분류 탭에서는 생략)
         const categoryBadge = selectedCategory === "전체"
           ? `<span class="badge badge-cat">[${escapeHtml(item.category)}]</span>`
@@ -870,12 +897,12 @@
         const targetLink = getArticleLink(item.link);
 
         return `
-          <a class="card" href="${escapeHtml(targetLink)}" target="_blank" rel="noopener noreferrer">
+          <a class="card${isGlobalNotice ? " global-notice" : ""}" href="${escapeHtml(targetLink)}" target="_blank" rel="noopener noreferrer">
             <div class="date-badge ${isNoDate ? "none" : ""}">
               ${escapeHtml(item.hiking_date)}
             </div>
             <div class="card-body">
-              <div class="card-title-row">${categoryBadge}${prefixBadge}<span class="title-text">${escapeHtml(item.title)}</span><span class="comment-count">(${commentCount})</span></div>
+              <div class="card-title-row">${globalBadge}${categoryBadge}${prefixBadge}<span class="title-text">${escapeHtml(item.title)}</span><span class="comment-count">(${commentCount})</span></div>
             </div>
             <span class="author">${escapeHtml(item.author)}</span>
           </a>

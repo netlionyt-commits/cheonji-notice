@@ -132,6 +132,40 @@ def extract_hiking_date_info(title: str, ref_date: date | None = None) -> tuple[
     return "일정 미표기", "", ""
 
 
+def extract_article_id(link: str) -> str:
+    """네이버 카페 게시글 링크에서 article_id 숫자를 추출합니다."""
+    if not link:
+        return ""
+    match = re.search(r"/articles/(\d+)", link)
+    return match.group(1) if match else ""
+
+
+def extract_global_notice_ids(page_html: str) -> set[str]:
+    """
+    렌더링된 네이버 카페 게시판 HTML에서 카페 전체공지(필독: type_required, 전체공지: type_main)의
+    article_id 집합을 추출합니다.
+    """
+    soup = BeautifulSoup(page_html, "html.parser")
+    global_ids = set()
+    rows = soup.select("table tbody tr")
+    if not rows:
+        rows = soup.select("ul li")
+
+    for row in rows:
+        row_classes = [c.lower() for c in row.get("class", [])]
+        if "board-notice" in row_classes and (
+            "type_required" in row_classes or "type_main" in row_classes
+        ):
+            link_el = row.select_one("a.article") or row.select_one("a[href*='/articles/']")
+            if not link_el:
+                continue
+            article_id = extract_article_id(link_el.get("href", "").strip())
+            if article_id:
+                global_ids.add(article_id)
+
+    return global_ids
+
+
 def parse_board_html(page_html: str, category: str) -> list[dict]:
     """
     렌더링된 네이버 카페 게시판 HTML에서 게시글 목록을 파싱합니다.
@@ -240,6 +274,7 @@ def parse_board_html(page_html: str, category: str) -> list[dict]:
             {
                 "category": category,
                 "post_type": post_type,
+                "is_global_notice": False,
                 "prefix": prefix,
                 "title": raw_title,
                 "comment_count": comment_count,
@@ -259,6 +294,7 @@ def scrape_all_boards() -> list[dict]:
     Playwright Chromium headless로 6개 게시판을 순차 접속해 게시글을 수집합니다.
     """
     all_articles = []
+    global_notice_ids = set()
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -285,6 +321,7 @@ def scrape_all_boards() -> list[dict]:
                 page.wait_for_timeout(800)
 
                 board_html = page.content()
+                global_notice_ids.update(extract_global_notice_ids(board_html))
                 board_articles = parse_board_html(board_html, category)
                 print(f"[{category}] 수집 완료: {len(board_articles)}건")
                 all_articles.extend(board_articles)
@@ -295,6 +332,15 @@ def scrape_all_boards() -> list[dict]:
 
         browser.close()
 
+    # 카페 전체공지(type_main/type_required)로도 등록된 산행 공지 표시
+    global_count = 0
+    for article in all_articles:
+        if extract_article_id(article.get("link", "")) in global_notice_ids:
+            article["is_global_notice"] = True
+            global_count += 1
+    if global_count:
+        print(f"전체공지 산행 표시: {global_count}건")
+
     return all_articles
 
 
@@ -304,10 +350,15 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
     """
     kst = timezone(timedelta(hours=9))
     updated_at = datetime.now(kst).strftime("%Y-%m-%d %H:%M:%S")
-    # 전체 데이터를 산행 날짜순(가장 가까운 일정이 위로, 미표기는 맨 아래)으로 정렬
+    # 전체공지 산행을 최상단에 두고, 나머지는 산행 날짜순(가장 가까운 일정이 위로, 미표기는 맨 아래)으로 정렬
     sorted_articles = sorted(
         articles,
-        key=lambda x: (x.get("hiking_date_iso") or "9999-99-99", x.get("category", ""), x.get("title", "")),
+        key=lambda x: (
+            0 if x.get("is_global_notice") else 1,
+            x.get("hiking_date_iso") or "9999-99-99",
+            x.get("category", ""),
+            x.get("title", ""),
+        ),
     )
     articles_json = json.dumps(sorted_articles, ensure_ascii=False)
 
@@ -678,6 +729,23 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
       border-color: var(--primary);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
     }}
+    .card.global-notice {{
+      background: #fffbeb;
+      border-color: #f59e0b;
+      border-left: 5px solid #f59e0b;
+    }}
+    .card.global-notice:hover {{
+      background: #fef3c7;
+      border-color: #d97706;
+    }}
+    .card.global-notice .date-badge {{
+      background: #fde68a;
+      color: #92400e;
+    }}
+    .card.global-notice .date-badge.none {{
+      background: #fef3c7;
+      color: #92400e;
+    }}
     .date-badge {{
       flex-shrink: 0;
       min-width: 84px;
@@ -719,6 +787,10 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
     .badge-notice {{
       background: var(--accent-light);
       color: var(--accent);
+    }}
+    .badge-global {{
+      background: #f59e0b;
+      color: #ffffff;
     }}
     .badge-prefix {{
       background: #f3f4f6;
@@ -1148,10 +1220,12 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
         return true;
       }});
 
-      // 전체적으로 산행 날짜순(가장 가까운 일자가 위로) 정렬
-      filtered = [...filtered].sort((a, b) =>
-        (a.hiking_date_iso || "9999-99-99").localeCompare(b.hiking_date_iso || "9999-99-99")
-      );
+      // 전체공지 산행을 최상단에 고정하고, 나머지는 산행 날짜순(가장 가까운 일자가 위로) 정렬
+      filtered = [...filtered].sort((a, b) => {{
+        const globalDiff = (b.is_global_notice ? 1 : 0) - (a.is_global_notice ? 1 : 0);
+        if (globalDiff !== 0) return globalDiff;
+        return (a.hiking_date_iso || "9999-99-99").localeCompare(b.hiking_date_iso || "9999-99-99");
+      }});
 
       let filterSummary = "";
       if (selectedCategory === "전체" && selectedWeek === "this") {{
@@ -1170,6 +1244,10 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
 
       listEl.innerHTML = filtered.map((item) => {{
         const isNoDate = item.hiking_date === "일정 미표기";
+        const isGlobalNotice = Boolean(item.is_global_notice);
+        const globalBadge = isGlobalNotice
+          ? `<span class="badge badge-global">전체공지</span>`
+          : "";
         // 전체 탭에서만 분류 배지 표시 (개별 분류 탭에서는 생략)
         const categoryBadge = selectedCategory === "전체"
           ? `<span class="badge badge-cat">[${{escapeHtml(item.category)}}]</span>`
@@ -1183,12 +1261,12 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
         const targetLink = getArticleLink(item.link);
 
         return `
-          <a class="card" href="${{escapeHtml(targetLink)}}" target="_blank" rel="noopener noreferrer">
+          <a class="card${{isGlobalNotice ? " global-notice" : ""}}" href="${{escapeHtml(targetLink)}}" target="_blank" rel="noopener noreferrer">
             <div class="date-badge ${{isNoDate ? "none" : ""}}">
               ${{escapeHtml(item.hiking_date)}}
             </div>
             <div class="card-body">
-              <div class="card-title-row">${{categoryBadge}}${{prefixBadge}}<span class="title-text">${{escapeHtml(item.title)}}</span><span class="comment-count">(${{commentCount}})</span></div>
+              <div class="card-title-row">${{globalBadge}}${{categoryBadge}}${{prefixBadge}}<span class="title-text">${{escapeHtml(item.title)}}</span><span class="comment-count">(${{commentCount}})</span></div>
             </div>
             <span class="author">${{escapeHtml(item.author)}}</span>
           </a>
