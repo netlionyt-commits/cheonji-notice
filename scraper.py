@@ -316,7 +316,7 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>천지산악회 산행 공지 목록</title>
+  <title>천지산악회 산행 공지</title>
   <style>
     :root {{
       --bg: #f4f6f9;
@@ -816,7 +816,7 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
 <body>
   <div class="container">
     <header>
-      <h1>천지산악회 산행 공지 목록</h1>
+      <h1>천지산악회 산행 공지</h1>
       <div class="updated-at">마지막 업데이트: {html.escape(updated_at)}</div>
     </header>
 
