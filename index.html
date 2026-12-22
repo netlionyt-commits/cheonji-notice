@@ -825,7 +825,7 @@
   <div class="container">
     <header>
       <h1>천지산악회 산행 공지</h1>
-      <div class="updated-at">마지막 업데이트: 2026-12-22 13:40:53</div>
+      <div class="updated-at">마지막 업데이트: 2026-12-22 14:29:23</div>
     </header>
 
     <section class="controls">
@@ -1393,6 +1393,116 @@
       `;
     }
 
+    const CAL_GENERIC_WORDS = new Set([
+      "산행", "원정", "근교", "야등", "암벽", "대간", "번개",
+      "야간산행", "신년산행", "일출산행", "정기산행", "번개산행", "원정산행", "근교산행",
+      "일출", "신년", "금요무박", "토요무박", "무박", "트레킹", "트래킹", "등산", "걷기",
+      "관광", "신청", "신청받습니다", "모집", "안내", "공지", "마감", "스포츠클라이밍",
+      "클라이밍", "인공암벽", "자연암벽", "함께", "걸어요", "갑니다", "가요", "가자", "가즈아",
+      "한", "해를", "보내며", "악마의", "극한여행", "시리즈", "중", "및", "또는",
+      "경기옛길", "코리아둘레길", "남파랑길", "해파랑길", "서해랑길", "DMZ", "평화의길",
+      "호차", "1호차", "2호차", "3호차", "추가", "긴급", "변경", "취소", "완료",
+      "정기", "산행공지", "공지사항"
+    ]);
+    const CAL_PLACE_SUFFIX_RE = /(산|악|봉|암장|바위|길|런|령|재|섬|트레일|오산|구간|히말|밸리|공원|둘레길)$/;
+    const CAL_GENERIC_PLACE_RE = /^(등산|산악|산행|야간산행|정기산행|신년산행|일출산행|트레킹|러닝|마라톤|경기옛길|코리아둘레길|구간)$/;
+    const CAL_COUNTRY_WORDS = new Set([
+      "네팔", "일본", "중국", "몽골", "대만", "베트남", "스위스", "미국", "캐나다",
+      "뉴질랜드", "인도", "페루", "태국", "호주", "이탈리아", "프랑스", "오스트리아",
+      "노르웨이", "아이슬란드", "조지아", "키르기스스탄", "튀르키예", "터키", "탄자니아", "케냐"
+    ]);
+
+    function extractCalendarLabel(title) {
+      if (!title) return "";
+      let s = String(title);
+
+      // 날짜·대괄호·괄호 부가설명·구두점 제거
+      s = s
+        .replace(/\[[^\]]*\d{1,4}\s*(?:년|[./-])\s*\d{1,2}[^\]]*\]/g, " ")
+        .replace(/\[[^\]]*\]/g, " ")
+        .replace(/(?:\d{2,4}\s*년\s*)?\d{1,2}\s*월\s*\d{1,2}\s*일?(?:\s*\([^)]*\))?(?:\s*[~,\-]\s*(?:\d{1,2}\s*월\s*)?\d{1,2}\s*일?(?:\s*\([^)]*\))?)?/g, " ")
+        .replace(/(?:\d{2,4}[./-])?\d{1,2}[./-]\d{1,2}\.?(?:\s*\([^)]*\)|\s*[월화수목금토일](?:요일)?\.?)?(?:\s*[~,\-]\s*(?:\d{1,2}[./-])?\d{1,2}\.?(?:\s*\([^)]*\))?)?/g, " ")
+        .replace(/\b20\d{2}\s*년\b/g, " ")
+        .replace(/\b\d+\s*(?:탄|차|회|기|호차)\b/g, " ")
+        .replace(/\([^)]*\)/g, " ")
+        .replace(/[""''"~^!?,…·]+/g, " ")
+        .replace(/\./g, " ");
+
+      // " - " / " + " 분리 (신청·호차 문구 제거, 앞부분이 클라이밍 등 일반어면 뒷부분 우선)
+      if (/\s[-–—]\s/.test(s)) {
+        const parts = s.split(/\s[-–—]\s/).map((p) => p.trim()).filter(Boolean);
+        const useful = parts.filter((p) => !/(신청|모집|안내|마감|호차|접수)/.test(p));
+        if (useful.length >= 2 && /^(스포츠클라이밍|인공암벽|자연암벽|클라이밍)$/.test(useful[0])) {
+          s = useful[1];
+        } else if (useful.length > 0) {
+          s = useful[0];
+        }
+      }
+      if (s.includes("+")) {
+        s = s.split("+")[0];
+      }
+
+      s = s.replace(/&/g, " ");
+      s = s.replace(/(갑니다|가즈아|걸어요|신청받습니다|신청|모집|마감|안내|트레킹|산행|야간산행|신년산행|일출산행|정기산행|관광)\S*/g, " ");
+      s = s.replace(/\s+/g, " ").trim();
+
+      // "코리아둘레길" 포함 시 통일 표기
+      if (s.includes("코리아둘레길")) {
+        return "코리아둘레길";
+      }
+
+      // "OO길 N코스" 우선 (예: 경흥길 4코스)
+      const courseMatch = s.match(/([가-힣]{2,}(?:길|둘레길))\s*(\d+\s*코스)/);
+      if (courseMatch) {
+        return `${courseMatch[1]} ${courseMatch[2].replace(/\s+/g, "")}`;
+      }
+
+      // "OO구간" 복수 매칭 (예: 보성·장흥)
+      const sectionMatches = [...s.matchAll(/([가-힣]{2,})구간/g)].map((x) => x[1]);
+      if (sectionMatches.length >= 2) {
+        return `${sectionMatches[0]}·${sectionMatches[1]}`;
+      }
+      if (sectionMatches.length === 1) {
+        return `${sectionMatches[0]}구간`;
+      }
+
+      const tokens = s.split(" ").filter(Boolean)
+        .map((t) => t.replace(/(으로|에서|까지|부터|로|을|를|은|는|이|가|와|과|의)$/g, ""))
+        .filter((t) => t && !CAL_GENERIC_WORDS.has(t) && !/^\d+$/.test(t));
+
+      const placeTokens = [];
+      for (const t of tokens) {
+        if (CAL_GENERIC_PLACE_RE.test(t)) continue;
+        if (CAL_PLACE_SUFFIX_RE.test(t) || t.includes("트레일")) {
+          if (!placeTokens.includes(t)) {
+            placeTokens.push(t);
+          }
+        }
+      }
+
+      if (placeTokens.length === 1 && placeTokens[0] === "트레일") {
+        const idx = tokens.indexOf("트레일");
+        if (idx > 0) {
+          return `${tokens[idx - 1]} 트레일`;
+        }
+      }
+
+      if (placeTokens.length >= 2) {
+        return `${placeTokens[0]}·${placeTokens[1]}`;
+      }
+      if (placeTokens.length === 1) {
+        const idx = tokens.indexOf(placeTokens[0]);
+        if (idx > 0 && CAL_COUNTRY_WORDS.has(tokens[idx - 1])) {
+          return `${tokens[idx - 1]} ${placeTokens[0]}`;
+        }
+        return placeTokens[0];
+      }
+      if (tokens.length >= 2) {
+        return `${tokens[0]} ${tokens[1]}`;
+      }
+      return tokens[0] || String(title).slice(0, 12);
+    }
+
     function renderFullCalendar(filtered, todayIso) {
       fullCalTitleEl.textContent = `${fullCalYear}년 ${fullCalMonth + 1}월`;
       const firstDay = new Date(Date.UTC(fullCalYear, fullCalMonth, 1));
@@ -1424,8 +1534,9 @@
           const evClass = item.is_global_notice
             ? "fullcal-event is-global"
             : `fullcal-event cat-${escapeHtml(item.category)}`;
-          const shortTitle = `[${item.category}] ${item.title}`;
-          return `<button type="button" class="${evClass}" data-date="${iso}" title="${escapeHtml(shortTitle)}">${escapeHtml(item.title)}</button>`;
+          const fullTitle = `[${item.category}] ${item.title}`;
+          const calLabel = extractCalendarLabel(item.title);
+          return `<button type="button" class="${evClass}" data-date="${iso}" title="${escapeHtml(fullTitle)}">${escapeHtml(calLabel)}</button>`;
         }).join("");
 
         const moreHtml = dayItems.length > maxVisible
