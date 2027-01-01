@@ -1,6 +1,9 @@
 import html
 import json
+import os
 import re
+import urllib.error
+import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
@@ -61,12 +64,12 @@ def extract_hiking_date_info(title: str, ref_date: date | None = None) -> tuple[
             r"(?:(\d{2,4})년\s*)?(\d{1,2})\s*월\s*(\d{1,2})(?:\s*일)?(?:\s*\([^)]*\))?"
             r"(?:\s*[~,\-]\s*(?:(\d{1,2})\s*월\s*)?(\d{1,2})\s*일)?(?=\s*일|\s*[(\[\s가-힣~\-,]|$)",
         ),
-        # 2026.12.12, 2026-12-12, 2026/12/12
-        ("ymd", r"(?<!\d)(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?!\d)"),
-        # 26.12.12, 26-12-12, 26/12/12
-        ("y2md", r"(?<!\d)(2\d)[./-](\d{1,2})[./-](\d{1,2})(?!\d)"),
-        # 12/12, 12.12, 12-12
-        ("md", r"(?<!\d)(\d{1,2})[./-](\d{1,2})(?!\d)"),
+        # 2026.12.12, 2027. 01. 02, 2026-12-12, 2026/12/12
+        ("ymd", r"(?<!\d)(\d{4})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{1,2})(?!\d)"),
+        # 26.12.12, 27. 01. 02, 26-12-12, 26/12/12
+        ("y2md", r"(?<!\d)(2\d)\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{1,2})(?!\d)"),
+        # 12/12, 12. 12, 12.12, 12-12 (하이픈은 공백 없이 붙은 경우만 허용해 '1 - 2' 오탐 방지)
+        ("md", r"(?<!\d)(\d{1,2})(?:\s*[./]\s*|-)(\d{1,2})(?!\d)"),
         # 261220 또는 261220일 (YYMMDD)
         ("yymmdd", r"(?<!\d)(2\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)"),
     ]
@@ -342,6 +345,144 @@ def parse_board_html(page_html: str, category: str) -> list[dict]:
     return articles
 
 
+def resolve_missing_dates_with_llm(
+    articles: list[dict], ref_date: date | None = None
+) -> list[dict]:
+    """
+    정규식으로 날짜를 찾지 못한('일정 미표기') 공지 제목들만 모아
+    Gemini API(환경변수 GEMINI_API_KEY)로 맥락 기반 산행 날짜를 보완합니다.
+    API 키가 없거나 호출에 실패해도 기존 데이터를 그대로 유지합니다.
+    """
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return articles
+
+    missing_indices = [i for i, a in enumerate(articles) if not a.get("hiking_date_iso")]
+    if not missing_indices:
+        return articles
+
+    if ref_date is None:
+        kst = timezone(timedelta(hours=9))
+        ref_date = datetime.now(kst).date()
+
+    # 중복 제목은 한 번만 LLM에 질의
+    unique_titles: list[str] = []
+    title_to_id: dict[str, int] = {}
+    for idx in missing_indices:
+        t = articles[idx].get("title", "").strip()
+        if t and t not in title_to_id:
+            title_to_id[t] = len(unique_titles)
+            unique_titles.append(t)
+
+    if not unique_titles:
+        return articles
+
+    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    weekday_kr = ["월", "화", "수", "목", "금", "토", "일"][ref_date.weekday()]
+    items_payload = [{"id": i, "title": t} for i, t in enumerate(unique_titles)]
+
+    prompt = (
+        f"오늘 날짜(KST)는 {ref_date.isoformat()} ({weekday_kr}요일)입니다.\n"
+        "아래 산악회 공지 제목들에서 실제 산행(행사) 시작일과 종료일을 추출하세요.\n"
+        "규칙:\n"
+        "1. 연도가 생략되면 오늘 기준 가장 가까운 예정 날짜(보통 오늘 이후)로 추정하세요.\n"
+        "2. '이번 주 토요일', '1월 둘째 주' 같은 상대/맥락 표현도 계산하세요.\n"
+        "3. 당일 산행이면 end_date는 start_date와 같게 설정하세요.\n"
+        "4. 날짜를 전혀 알 수 없는 제목은 start_date와 end_date를 모두 null로 두세요.\n"
+        "5. 날짜 형식은 반드시 YYYY-MM-DD입니다.\n"
+        "반드시 아래 JSON 배열 형식만 출력하세요:\n"
+        '[{"id": 0, "start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD"}]\n\n'
+        f"입력 목록:\n{json.dumps(items_payload, ensure_ascii=False)}"
+    )
+
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{model}:generateContent?key={api_key}"
+    )
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0,
+            "responseMimeType": "application/json",
+        },
+    }
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    print(f"[LLM] 일정 미표기 {len(unique_titles)}건 날짜 추론 요청 (모델: {model})")
+    try:
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            raw_resp = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        print(f"[LLM] 호출 실패(기존 결과 유지): {exc}")
+        return articles
+
+    try:
+        text = raw_resp["candidates"][0]["content"]["parts"][0]["text"]
+        parsed = json.loads(text)
+        if not isinstance(parsed, list):
+            raise ValueError("LLM 응답이 JSON 배열이 아닙니다.")
+    except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        print(f"[LLM] 응답 파싱 실패(기존 결과 유지): {exc}")
+        return articles
+
+    resolved_by_id: dict[int, tuple[str, str, str]] = {}
+    for entry in parsed:
+        if not isinstance(entry, dict):
+            continue
+        item_id = entry.get("id")
+        start_str = entry.get("start_date")
+        end_str = entry.get("end_date") or start_str
+        if not isinstance(item_id, int) or not start_str:
+            continue
+        try:
+            start_dt = date.fromisoformat(str(start_str).strip())
+            end_dt = date.fromisoformat(str(end_str).strip())
+        except ValueError:
+            continue
+        if end_dt < start_dt:
+            end_dt = start_dt
+        resolved_by_id[item_id] = (
+            f"{start_dt.month}월 {start_dt.day}일",
+            start_dt.isoformat(),
+            end_dt.isoformat(),
+        )
+
+    today_iso = ref_date.isoformat()
+    result: list[dict] = []
+    updated_count = 0
+    dropped_past = 0
+
+    for article in articles:
+        if not article.get("hiking_date_iso"):
+            t = article.get("title", "").strip()
+            item_id = title_to_id.get(t)
+            if item_id is not None and item_id in resolved_by_id:
+                label, start_iso, end_iso = resolved_by_id[item_id]
+                if end_iso < today_iso:
+                    dropped_past += 1
+                    continue
+                article["hiking_date"] = label
+                article["hiking_date_iso"] = start_iso
+                article["hiking_end_date_iso"] = end_iso
+                duration_label, summary_tags = extract_hike_summary(
+                    article["title"], article["category"], start_iso, end_iso
+                )
+                article["duration_label"] = duration_label
+                article["summary_tags"] = summary_tags
+                updated_count += 1
+                print(f"[LLM] 보완: {t} -> {label} ({start_iso})")
+        result.append(article)
+
+    print(f"[LLM] 완료: {updated_count}건 보완, 지난 산행 {dropped_past}건 제외")
+    return result
+
+
 def scrape_all_boards() -> list[dict]:
     """
     Playwright Chromium headless로 6개 게시판을 순차 접속해 게시글을 수집합니다.
@@ -384,6 +525,9 @@ def scrape_all_boards() -> list[dict]:
                 print(f"[{category}] 오류 발생: {exc}")
 
         browser.close()
+
+    # 정규식으로 날짜를 찾지 못한 공지만 Gemini API로 보완 (GEMINI_API_KEY 설정 시)
+    all_articles = resolve_missing_dates_with_llm(all_articles)
 
     # 카페 전체공지(type_main/type_required)로도 등록된 산행 공지 표시
     global_count = 0
@@ -1838,7 +1982,7 @@ def generate_html(articles: list[dict], output_path: str = "index.html") -> None
         .replace(/\\[[^\\]]*\\d{{1,4}}\\s*(?:년|[./-])\\s*\\d{{1,2}}[^\\]]*\\]/g, " ")
         .replace(/\\[[^\\]]*\\]/g, " ")
         .replace(/(?:\\d{{2,4}}\\s*년\\s*)?\\d{{1,2}}\\s*월\\s*\\d{{1,2}}\\s*일?(?:\\s*\\([^)]*\\))?(?:\\s*[~,\\-]\\s*(?:\\d{{1,2}}\\s*월\\s*)?\\d{{1,2}}\\s*일?(?:\\s*\\([^)]*\\))?)?/g, " ")
-        .replace(/(?:\\d{{2,4}}[./-])?\\d{{1,2}}[./-]\\d{{1,2}}\\.?(?:\\s*\\([^)]*\\)|\\s*[월화수목금토일](?:요일)?\\.?)?(?:\\s*[~,\\-]\\s*(?:\\d{{1,2}}[./-])?\\d{{1,2}}\\.?(?:\\s*\\([^)]*\\))?)?/g, " ")
+        .replace(/(?:\\d{{2,4}}\\s*[./-]\\s*)?\\d{{1,2}}\\s*[./-]\\s*\\d{{1,2}}\\.?(?:\\s*\\([^)]*\\)|\\s*[월화수목금토일](?:요일)?\\.?)?(?:\\s*[~,\\-]\\s*(?:\\d{{1,2}}\\s*[./-]\\s*)?\\d{{1,2}}\\.?(?:\\s*\\([^)]*\\))?)?/g, " ")
         .replace(/\\b20\\d{{2}}\\s*년\\b/g, " ")
         .replace(/\\b\\d+\\s*(?:탄|차|회|기|호차)\\b/g, " ")
         .replace(/\\([^)]*\\)/g, " ")
